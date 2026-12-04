@@ -906,7 +906,7 @@
   const SLOGANS = [
     ['Skip the plastic. Keep the taste.', 'اترك البلاستيك… وخلّ الطعم'],
     ['One container. A hundred meals.', 'عبوة وحدة… مية وجبة'],
-    ['Our sea deserves better than plastic.', 'بحرنا يستاهل أحسن من البلاستيك'],
+    ['Our planet deserves better than plastic.', 'عالمنا يستاهل أحسن من البلاستيك'],
     ['Every return keeps Qatar cleaner.', 'كل عبوة ترجعها… قطر أنظف'],
     ['Eat well. Return it. Repeat.', 'كُل، رجّع، وكرّر'],
     ['Good food tastes better without waste.', 'الأكل أطيب بدون نفايات']
@@ -970,7 +970,7 @@
         <div class="w-steps" dir="${dir()}">
           <span><i>1</i>${ar ? 'امسح' : 'Scan'}</span><span><i>2</i>${ar ? 'أدخل' : 'Insert'}</span><span><i>3</i>${ar ? '٤ ريال' : 'QAR 4 back'}</span>
         </div>
-        <div class="wing-sticker" dir="${dir()}">${ar ? 'بحرنا يستاهل أحسن من البلاستيك' : 'Our sea deserves better than plastic'}</div>
+        <div class="wing-sticker" dir="${dir()}">${ar ? 'عالمنا يستاهل أحسن من البلاستيك' : 'Our planet deserves better than plastic'}</div>
         <div class="w-kick"></div>
       </div>
       <div class="st-main">

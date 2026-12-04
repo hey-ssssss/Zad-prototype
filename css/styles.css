@@ -995,3 +995,9 @@ body.embed .kpi-row .kpi .sub { font-size: .68rem; }
 .m-poster .m-qr .qr { flex: none; width: 76px !important; padding: 0; border: 0; border-radius: 0; background: transparent; }
 .m-poster .m-qr span { font-size: .74rem; color: var(--forest); white-space: nowrap; }
 .m-poster .m-adpanel span { line-height: 1.35; }
+
+/* 360: keep hint + view buttons clear below the machine */
+.m3d-wrap { height: 880px; }
+.m3d { top: 410px; }
+.m3d-hint { bottom: 4px; }
+.m3d-ctl { margin-top: 14px; }

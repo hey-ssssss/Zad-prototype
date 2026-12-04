@@ -970,7 +970,7 @@
         <div class="w-steps" dir="${dir()}">
           <span><i>1</i>${ar ? 'امسح' : 'Scan'}</span><span><i>2</i>${ar ? 'أدخل' : 'Insert'}</span><span><i>3</i>${ar ? '٤ ريال' : 'QAR 4 back'}</span>
         </div>
-        <div class="wing-sticker" dir="${dir()}">${ar ? 'اصنع الفرق… رجّع عبوتك' : 'Make a difference — return your container'}</div>
+        <div class="wing-sticker" dir="${dir()}">${ar ? 'كل عبوة ترجعها خطوة لقطر أخضر' : 'Every return is a step toward a greener Qatar.'}</div>
         <div class="w-kick"></div>
       </div>
       <div class="st-main">

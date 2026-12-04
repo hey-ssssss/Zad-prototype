@@ -974,3 +974,7 @@ body.embed.rtl { font-family: 'Tajawal', 'Plus Jakarta Sans', sans-serif; }
 body.embed.rtl .mono, body.embed.rtl .steel-tag { direction: ltr; unicode-bidi: isolate; }
 body.embed.rtl .dish-desc { display: none; }
 .tray-box.cutlery { display: grid; place-items: center; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .4)); }
+
+/* globe language button in top bar */
+.demo-bar .globe-btn { margin-left: 8px; border: 1px solid rgba(255,255,255,.25); font-weight: 700; }
+.demo-bar .globe-btn svg { width: 17px; height: 17px; }

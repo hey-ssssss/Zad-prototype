@@ -36,9 +36,16 @@
     return `<div class="demo-bar"><div class="wrap">
       <span class="tag">PROTOTYPE</span>
       ${IFACE_LINKS.slice(0, 1).map(([k, href, ic, label]) => `<a href="${href}" class="${active === k ? 'on' : ''}" title="${label}">${icon[ic]}<span class="lbl-txt">${label}</span></a>`).join('')}
-      <span class="note">Payments, refunds, hardware &amp; cleaning are simulated</span>
+      <span class="note">${siteAr() ? 'الدفع والاسترداد والأجهزة والتنظيف كلها تجريبية' : 'Payments, refunds, hardware &amp; cleaning are simulated'}</span>
+      <button class="globe-btn" onclick="ZAD_toggleLang()" title="${siteAr() ? 'Switch to English' : 'التحويل للعربي'}" aria-label="Change language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span>${siteAr() ? 'English' : 'عربي'}</span></button>
     </div></div>`;
   }
+  function siteAr() { try { return localStorage.getItem('zad_kiosk_lang') === 'ar'; } catch (e) { return false; } }
+  window.ZAD_toggleLang = function () {
+    const next = siteAr() ? 'en' : 'ar';
+    try { localStorage.setItem('zad_kiosk_lang', next); localStorage.setItem('zad_phone_lang', next); } catch (e) { /* ignore */ }
+    location.reload();
+  };
 
   function phoneShell(r, inner) {
     const n = window.CART.cartCount();

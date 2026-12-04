@@ -54,7 +54,7 @@
     return `<div class="statusbar"><b>9:41</b><span>●●● 5G ▮</span></div>
       <header class="site-header"><div class="wrap">
         <a href="#/wallet" style="text-decoration:none">${UI.logo({ size: 28 })}</a>
-        <div class="header-actions"><a class="icon-btn" href="#/settings" aria-label="Settings">${icon.settings.replace('<svg', '<svg style="width:18px"')}</a><a class="icon-btn cart-btn" href="#/cart" aria-label="Cart">${icon.cart.replace('<svg', '<svg style="width:18px"')}${n ? `<span class="badge">${n}</span>` : ''}</a></div>
+        <div class="header-actions"><a class="icon-btn cart-btn" href="#/cart" aria-label="Cart">${icon.cart.replace('<svg', '<svg style="width:18px"')}${n ? `<span class="badge">${n}</span>` : ''}</a></div>
       </div></header>
       <main>${inner}</main>
       <nav class="mobile-nav">${nav.map(([k, href, ic, l]) => `<a href="${href}" class="${on(k) ? 'on' : ''}">${icon[ic]}${l}</a>`).join('')}</nav>`;

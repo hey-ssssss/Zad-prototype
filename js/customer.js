@@ -644,7 +644,7 @@
     iface: 'customer', title: 'Profile', live: true,
     render() {
       const u = ZAD.currentUser();
-      if (!u) return `<div class="wrap block center" style="padding:60px 0"><h2>You're browsing as a guest</h2><p class="muted">Sign in to see your orders, refunds and active containers.</p><a class="btn btn-primary" href="#/signin">Sign in</a></div>`;
+      if (!u) return `<div class="wrap block center" style="padding:60px 0"><h2>You're browsing as a guest</h2><p class="muted">Sign in to see your orders, refunds and active containers.</p><a class="btn btn-primary" href="#/signin">Sign in</a><div style="margin-top:22px;text-align:left">${UI.langCard()}</div></div>`;
       const orders = ZAD.db.orders.filter((o) => o.userId === u.id).sort((a, b) => b.createdAt - a.createdAt);
       const active = [];
       orders.forEach((o) => o.containerIds.forEach((id) => { if (!o.returnedIds.includes(id) && !o.lostIds.includes(id) && o.status !== 'CANCELLED') active.push({ id, o }); }));
@@ -671,6 +671,7 @@
             </div>
           </div>
         </div>
+        <div style="margin-top:16px">${UI.langCard()}</div>
         <div class="card" style="margin-top:16px"><h3>Order history</h3>
           ${orders.length ? `<div class="table-wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Truck</th><th>Status</th><th class="num">Paid</th><th class="num">Refunded</th></tr></thead><tbody>
           ${orders.map((o) => `<tr><td><a href="#/order/${o.id}" class="mono"><b>${o.code}</b></a></td><td>${fmtDateTime(o.createdAt)}</td><td>${esc(ZAD.truck(o.truckId).name)}</td><td>${pill(o.status)}</td><td class="num">${money(o.total)}</td><td class="num">${money(ZAD.db.refunds.filter((r) => r.orderId === o.id).reduce((s, r) => s + r.amount, 0))}</td></tr>`).join('')}

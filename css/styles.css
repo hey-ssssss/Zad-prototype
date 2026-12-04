@@ -924,3 +924,14 @@ footer.site-foot { margin-top: 40px; padding: 26px 0 40px; border-top: 1px solid
 /* phone pages always use one column — the phone is 375 px wide */
 body.embed .grid { grid-template-columns: minmax(0, 1fr) !important; }
 body.embed main { overflow-x: hidden; }
+/* meal waiting in the tray: the station is locked until it is taken */
+.take-arrow { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; background: var(--lime); color: #1B2A12; display: grid; place-items: center; animation: bob 1.1s ease-in-out infinite; }
+.take-arrow svg { width: 34px; height: 34px; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+.lock-note { font-size: .8rem; color: #6E776A; font-weight: 600; max-width: 55%; }
+.station.pro .st-tray.waiting { cursor: pointer; box-shadow: inset 0 3px 8px rgba(0, 0, 0, .18), 0 0 0 4px var(--lime), 0 0 28px 6px rgba(184, 230, 46, .55); animation: trayPulse 1.6s ease-in-out infinite; }
+@keyframes trayPulse { 50% { box-shadow: inset 0 3px 8px rgba(0, 0, 0, .18), 0 0 0 4px var(--lime), 0 0 10px 2px rgba(184, 230, 46, .3); } }
+.st-tray.waiting .tray-label { color: #3D7A1E; }
+.tray-inner { position: relative; }
+.tray-take { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: var(--lime); color: #1B2A12; font-weight: 800; font-size: .8rem; padding: 6px 12px; border-radius: 999px; }
+@media (prefers-reduced-motion: reduce) { .take-arrow, .station.pro .st-tray.waiting { animation: none; } }

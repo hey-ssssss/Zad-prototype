@@ -157,30 +157,26 @@
       }
     },
     {
-      t: ['A clean container comes out', 'تخرج عبوة نظيفة'],
-      d: ['The station releases a sanitised stainless-steel container from the stock window for your meal.', 'تصرف المحطة عبوة ستانلس ستيل معقّمة من المخزون لوجبتك.'],
-      hl: ['tray', 'stock'], zoom: false,
+      t: ['Your meal comes out in the tray', 'وجبتك تطلع في درج الاستلام'],
+      d: ['The station packs your fresh meal in a sanitised stainless-steel container and puts it in the pick-up tray. Your phone tells you it is ready.', 'المحطة تعبّي وجبتك الطازجة في عبوة ستانلس ستيل معقّمة وتحطها في درج الاستلام، وجوالك يقول لك إنها جاهزة.'],
+      hl: ['tray', 'phone'], zoom: false,
       async run() {
         const K = window.KIOSK;
         await waitFor(() => K.K1.screen === 'done' || K.K1.screen === 'error');
         const o = ZAD.order(P.orderId);
         P.cid = o ? o.containerIds[0] : null;
-        await sleep(400);
+        phone({ zad: 'nav', hash: '#/wallet' });
+        await sleep(600);
       }
     },
     {
-      t: ['Your meal is served in it', 'تُقدَّم وجبتك فيها'],
-      d: ['The food truck prepares your burger in the Zad container. Your phone tells you when it’s ready.', 'تجهّز العربة البرجر في عبوة زاد، وجوالك يخبرك لما تجهز.'],
-      hl: ['phone'], zoom: false,
+      t: ['One order at a time', 'طلب واحد بكل مرة'],
+      d: ['The station takes no new order until you take your meal from the tray — so nobody else can grab it. Once the tray is empty, it opens for the next customer.', 'المكينة ما تستقبل طلب جديد إلا لما تاخذ طلبك من الدرج — عشان محد ياخذه غيرك. أول ما يفضى الدرج، تنفتح للزبون اللي بعدك.'],
+      hl: ['tray', 'screen'], zoom: false,
       async run() {
-        const o = ZAD.order(P.orderId);
-        if (!o) return;
-        phone({ zad: 'nav', hash: '#/wallet' });
-        for (const s of ['ACCEPTED', 'PREPARING', 'READY']) { await sleep(800); ZAD.setOrderStatus(o.id, s); }
-        await sleep(1600);
-        ZAD.setOrderStatus(o.id, 'COMPLETED');
-        window.KIOSK.resetStation();
-        APP.rerender();
+        await sleep(2600);
+        window.KIOSK.collect();
+        await sleep(2600);
       }
     },
     {

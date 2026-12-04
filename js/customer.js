@@ -181,7 +181,7 @@
       const t = ZAD.truck(o.truckId);
       const before = prev.orders[o.id];
       if (!before) { push(`Order ${o.code} confirmed`, `${money(o.total)} paid · ${t.name}${o.channel === 'kiosk' ? ' (at the machine)' : ''}`); return; }
-      if (!before.dispensed && o.dispensedAt) push('Container dispensed', `${o.containerIds.join(', ')} sent to ${t.name}`);
+      if (!before.dispensed && o.dispensedAt) push('Your meal is ready 🍽️', `${o.code} is waiting in the Zad station tray — take it now`, 'hl');
       if (before.status !== o.status) {
         if (o.status === 'ACCEPTED') push(`${t.name} accepted your order`, `${o.code} is in the queue`);
         if (o.status === 'READY') push('Your meal is ready! ' + (o.lines[0] ? o.lines[0].emoji : ''), `Collect ${o.code} at ${t.name}`, 'hl');

@@ -12,8 +12,9 @@
       start: 'Start order', scanExisting: 'Scan existing order', how: 'How it works', chooseTruck: 'Choose a food truck',
       chooseMeal: 'Choose your meal', back: 'Back', next: 'Continue', reusable: 'Reusable container', meals: 'Meals',
       packaging: 'Packaging', total: 'Total', payment: 'Payment', tapCard: 'Tap card / phone', cash: 'Cash',
-      linkPhone: 'Scan your phone to collect a stamp', linked: 'Rewards linked', dispensing: 'Dispensing your container',
-      verifyQR: 'Verifying order QR', assign: 'Assigning clean container', release: 'Releasing to the food truck', ready: 'Container ready',
+      linkPhone: 'Scan your phone to collect a stamp', linked: 'Rewards linked', dispensing: 'Preparing your order',
+      verifyQR: 'Payment confirmed', assign: 'Picking your fresh meal', release: 'Packing it in a clean Zad container', ready: 'Ready in the tray',
+      takeMeal: 'Your meal is ready!', takeSub: 'Take it from the tray below', locked: 'The machine opens for the next order once you take your meal', tookIt: 'I took my meal', enjoy: 'Enjoy your meal!', enjoySub: 'Return the container to any Zad station for QAR 4 back.', collectFirst: 'Please take your meal from the tray first',
       thanks: 'Thank you!', orderNo: 'Order number', newOrder: 'New order', tray: 'Clean containers come out here',
       scanPhone: 'Scan Your Phone', payHere: 'Pay (Cash / Card)', returnTitle: 'Return Your Container', returnSub: 'Get your deposit back instantly',
       scanContainer: 'Scan container', instructions: 'Return instructions', insert: 'Insert container', returnHere: 'Return Used Container Here',
@@ -36,8 +37,9 @@
       start: 'ابدأ الطلب', scanExisting: 'امسح طلبًا موجودًا', how: 'كيف يعمل', chooseTruck: 'اختر عربة طعام',
       chooseMeal: 'اختر وجبتك', back: 'رجوع', next: 'متابعة', reusable: 'عبوة قابلة لإعادة الاستخدام', meals: 'الوجبات',
       packaging: 'التغليف', total: 'الإجمالي', payment: 'الدفع', tapCard: 'المس البطاقة / الهاتف', cash: 'نقدًا',
-      linkPhone: 'امسح هاتفك لتحصل على ختم', linked: 'تم ربط المكافآت', dispensing: 'جارٍ صرف العبوة',
-      verifyQR: 'التحقق من رمز الطلب', assign: 'تخصيص عبوة نظيفة', release: 'التسليم إلى عربة الطعام', ready: 'العبوة جاهزة',
+      linkPhone: 'امسح هاتفك لتحصل على ختم', linked: 'تم ربط المكافآت', dispensing: 'جاري تجهيز طلبك',
+      verifyQR: 'تم الدفع', assign: 'نختار وجبتك الطازجة', release: 'نعبيها في عبوة زاد نظيفة', ready: 'جاهزة في درج الاستلام',
+      takeMeal: 'طلبك جاهز!', takeSub: 'خذه من درج الاستلام تحت', locked: 'المكينة ما تستقبل طلب جديد إلا بعد ما تاخذ طلبك', tookIt: 'أخذت طلبي', enjoy: 'بالعافية!', enjoySub: 'رجّع العبوة لأي محطة زاد واسترد ٤ ريال.', collectFirst: 'خذ طلبك من الدرج أول',
       thanks: 'شكرًا لك!', orderNo: 'رقم الطلب', newOrder: 'طلب جديد', tray: 'تخرج العبوات النظيفة من هنا',
       scanPhone: 'امسح هاتفك', payHere: 'ادفع (نقدًا / بطاقة)', returnTitle: 'أرجع عبوتك', returnSub: 'استرد التأمين فورًا',
       scanContainer: 'امسح العبوة', instructions: 'تعليمات الإرجاع', insert: 'أدخل العبوة', returnHere: 'أرجع العبوة المستعملة هنا',
@@ -113,7 +115,8 @@
     kLang(el) { lang = el.dataset.l === 'ar' ? 'ar' : 'en'; try { localStorage.setItem('zad_kiosk_lang', lang); } catch (e) { /* ignore */ } APP.rerender(); },
     k1Machine(el) { K1.machineId = el.value; try { localStorage.setItem('zad_k1_machine', el.value); } catch (e) { /* ignore */ } k1Reset(); stopTimer(); APP.rerender(); },
     k1Go(el) { stopTimer(); go1(el.dataset.to, el.dataset.to === 'welcome' ? { error: null } : null); },
-    k1Home() { stopTimer(); k1Reset(); APP.rerender(); },
+    k1Home() { if (K1.screen === 'done') throw new Error(t('collectFirst')); stopTimer(); k1Reset(); APP.rerender(); },
+    k1Collect() { k1Collect(); },
     k1Truck(el) { if (K1.truckId !== el.dataset.id) K1.cart = {}; go1('menu', { truckId: el.dataset.id }); },
     k1Add(el) {
       const st = ZAD.stockOf(STATION_M1, el.dataset.id);
@@ -163,6 +166,17 @@
     const boxes = {};
     qs.forEach((q) => Object.entries(q.boxes || {}).forEach(([k, n]) => { boxes[k] = (boxes[k] || 0) + n; }));
     return { qs, boxes, lines: qs.flatMap((q) => q.lines), meals: qs.reduce((s, q) => s + q.mealSubtotal, 0), packaging: qs.reduce((s, q) => s + q.packagingFee, 0), total: qs.reduce((s, q) => s + q.total, 0), containers, free };
+  }
+  // the tray sensor sees the meal taken: the orders are complete and the station opens again
+  function k1Collect() {
+    if (K1.screen !== 'done') return;
+    (K1.orderIds && K1.orderIds.length ? K1.orderIds : [K1.orderId]).forEach((id) => {
+      const o = id && ZAD.order(id);
+      if (!o || o.status === 'CANCELLED' || o.status === 'COMPLETED') return;
+      ['ACCEPTED', 'PREPARING', 'READY', 'COMPLETED'].forEach((st) => { try { ZAD.setOrderStatus(o.id, st); } catch (e) { /* already past this step */ } });
+    });
+    go1('bye');
+    later(2200, () => { if (K1.screen === 'bye') { k1Reset(); APP.rerender(); } });
   }
   function k1DoPay(method) {
       if (K1.screen !== 'pay') return;
@@ -263,6 +277,7 @@
     k1PhoneSkip() { Object.assign(K1, { linkedUserId: null, payStep: 'card' }); APP.rerender(); },
     k1PayStep(el) { K1.payStep = el.dataset.s; APP.rerender(); },
     adStart() {
+      if (K1.screen === 'done' && ST.mode === 'order') throw new Error(t('collectFirst'));
       stopTimer();
       if (ST.mode === 'return') { k2Reset(); ST.mode = 'order'; }
       Object.assign(K1, { screen: 'ad', ad: { step: 'form', plan: 'month', business: '', message: '', phone: '' } });
@@ -502,28 +517,27 @@
         </div>`
       };
       case 'done': {
+        // the meal waits in the tray; the station takes no new order until it is taken
         const o = ZAD.order(K1.orderId);
-        const tr = ZAD.truck(o.truckId);
         const a = o.userId ? ZAD.loyalty(o.userId) : null;
+        const others = (K1.orderIds || []).filter((id) => id !== o.id).map((id) => ZAD.order(id)).filter(Boolean);
         return {
-          head: screenHead(t('thanks')),
-          body: `<div class="center stack">
-            <div class="success-burst">${icon.check}</div>
-            <div><div class="muted small">${t('orderNo')}</div><div class="big-number mono">${o.code}</div>
-              ${(K1.orderIds || []).length > 1 ? `<div class="small">${K1.orderIds.filter((id) => id !== o.id).map((id) => { const x = ZAD.order(id); return x ? `+ <b class="mono">${x.code}</b> · ${esc(ZAD.truck(x.truckId).emoji)} ${esc(ZAD.truck(x.truckId).name)}` : ''; }).join('<br>')}</div>` : ''}</div>
-            <div class="grid g2" style="text-align:start;align-items:center">
-              <div class="center">${qr(`ZAD|${o.code}|${o.token}`, { size: 150 })}</div>
-              <div class="stack small">
-                <div><b>Collect your meal</b> at ${esc(tr.emoji)} ${esc(tr.name)} when your number is called. ${o.containerCount ? `Your container${o.containerCount > 1 ? 's were' : ' was'} sent to the truck counter.` : ''}</div>
-                ${o.containerCount ? `<div><b>Refund:</b> return to any Zad station for ${money(o.depositPer)} back per container.</div>` : ''}
-                ${a ? '' : `<div class="muted">${lang === 'ar' ? 'طلب زائر — اكتب رقم جوالك المرة الجاية عشان تجمع أختام.' : 'Guest order — type your mobile number next time to collect stamps.'}</div>`}
-              </div>
-            </div>
+          head: screenHead(t('takeMeal')),
+          body: `<div class="center stack" style="gap:10px">
+            <div class="take-arrow">${icon.arrowD}</div>
+            <h2 style="margin:0">${t('takeMeal')}</h2>
+            <p class="muted" style="margin:0;font-size:1.1rem">${t('takeSub')}</p>
+            <div><span class="muted small">${t('orderNo')}</span> <b class="mono" style="font-size:1.3rem">${o.code}</b>${others.map((x) => ` · <b class="mono">${x.code}</b>`).join('')}</div>
+            ${o.containerCount ? `<p class="small" style="margin:0">${lang === 'ar' ? `رجّع العبوة لأي محطة زاد واسترد ${money(o.depositPer)}.` : `Return the container to any Zad station for ${money(o.depositPer)} back.`}</p>` : ''}
             ${a ? stampCard(o.userId, true) : ''}
           </div>`,
-          foot: `${window.KIOSK && window.KIOSK.showcase ? '<span class="small muted">Track it on the phone →</span>' : `<a class="btn btn-ghost btn-sm" href="#/order/${o.id}">Track order (demo)</a>`}<span class="spacer"></span><button class="btn btn-primary btn-lg" data-act="k1Home">${t('newOrder')}</button>`
+          foot: `<span class="lock-note">🔒 ${t('locked')}</span><span class="spacer"></span><button class="btn btn-primary btn-lg" data-act="k1Collect">${icon.check} ${t('tookIt')}</button>`
         };
       }
+      case 'bye': return {
+        head: screenHead(t('enjoy')),
+        body: `<div class="center stack" style="margin:auto"><div class="success-burst">${icon.check}</div><h2 style="margin:0">${t('enjoy')} 🌿</h2><p class="muted">${t('enjoySub')}</p></div>`
+      };
       case 'error': return {
         head: screenHead(''),
         body: `<div class="center stack" style="margin:auto;max-width:460px"><div class="fail-burst">${icon.x}</div><h2>Can't continue</h2><p>${esc(K1.error)}</p></div>`,
@@ -810,7 +824,7 @@
   UI.act({
     stOrder() { stopTimer(); ST.mode = 'order'; const keep = K1.linkedUserId; k1Reset(); K1.linkedUserId = keep; K1.machineId = STATION_M1; go1('food'); },
     stScanOrder() { stopTimer(); ST.mode = 'order'; k1Reset(); K1.machineId = STATION_M1; go1('scan'); },
-    stReturn() { stopTimer(); ST.mode = 'return'; k2Reset(); K2.machineId = STATION_M2; go2('scan'); }
+    stReturn() { if (K1.screen === 'done' && ST.mode === 'order') throw new Error(t('collectFirst')); stopTimer(); ST.mode = 'return'; k2Reset(); K2.machineId = STATION_M2; go2('scan'); }
   });
 
   function stationWelcome() {
@@ -898,6 +912,7 @@
     const ar = lang === 'ar';
     const sc = stationScreen();
     const showBoxes = ST.mode === 'order' && ((K1.screen === 'dispense' && K1.step >= 3) || K1.screen === 'done');
+    const waitingPickup = ST.mode === 'order' && K1.screen === 'done';
     const slotOpen = ST.mode === 'return' && K2.screen === 'insert';
     const inserting = ST.mode === 'return' && K2.screen === 'sensing';
     const scanning = ST.mode === 'order' && (K1.screen === 'scan' || (K1.screen === 'pay' && K1.payStep === 'phone'));
@@ -928,9 +943,9 @@
             ${stockWindow()}
           </div>
         </div>
-        <div class="st-tray">
-          <div class="tray-inner">${showBoxes ? trayBoxes().slice(0, 4).map((k, i) => `<div class="tray-box ${K1.screen === 'dispense' ? 'drop' : ''}" style="animation-delay:${i * 0.15}s">${UI.boxArt(k, 96)}</div>`).join('') : ''}</div>
-          <div class="tray-label">${ar ? 'استلم طلبك' : 'Pick up'}</div>
+        <div class="st-tray ${waitingPickup ? 'waiting' : ''}" ${waitingPickup ? 'data-act="k1Collect" role="button" title="Take your meal"' : ''}>
+          <div class="tray-inner">${showBoxes ? trayBoxes().slice(0, 4).map((k, i) => `<div class="tray-box ${K1.screen === 'dispense' ? 'drop' : ''}" style="animation-delay:${i * 0.15}s">${UI.boxArt(k, 96)}</div>`).join('') : ''}${waitingPickup ? `<span class="tray-take">${ar ? '👆 اضغط لأخذ طلبك' : '👆 Tap to take your meal'}</span>` : ''}</div>
+          <div class="tray-label">${waitingPickup ? (ar ? '● طلبك هنا' : '● Your meal is here') : (ar ? 'استلم طلبك' : 'Pick up')}</div>
         </div>
         <div class="st-lower"><div class="st-vent"></div><span class="engr">زاد · Zad</span><div class="st-kick"></div></div>
       </div>
@@ -944,6 +959,7 @@
     m1Machine, m2Machine, machinePicker, stationMachine,
     K1, K2, ST, go1, go2, k1Reset, k2Reset, k2Sense, k2Clean, pay: k1DoPay,
     setMode(m) { ST.mode = m === 'return' ? 'return' : 'order'; },
+    collect() { k1Collect(); },
     resetStation() { stopTimer(); k1Reset(); k2Reset(); ST.mode = 'order'; K1.machineId = STATION_M1; K2.machineId = STATION_M2; },
     startOrder() { stopTimer(); if (ST.mode === 'return') k2Reset(); ST.mode = 'order'; const keep = K1.linkedUserId; k1Reset(); K1.linkedUserId = keep; K1.machineId = STATION_M1; go1('food'); },
     shiftCat, setCat(name) { const i = groupsHere().findIndex((g) => g[0] === name); if (i >= 0) { K1.slide = 'from-prev'; K1.cat = i; APP.rerender(); } },

@@ -935,3 +935,15 @@ body.embed main { overflow-x: hidden; }
 .tray-inner { position: relative; }
 .tray-take { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: var(--lime); color: #1B2A12; font-weight: 800; font-size: .8rem; padding: 6px 12px; border-radius: 999px; }
 @media (prefers-reduced-motion: reduce) { .take-arrow, .station.pro .st-tray.waiting { animation: none; } }
+/* meal-ready screen: one clear message, then the facts */
+.ready-wrap { display: flex; flex-direction: column; gap: 14px; margin: auto 0; width: 100%; }
+.ready-hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ready-hero h2 { margin: 6px 0 0; font-size: 1.9rem; line-height: 1.1; }
+.ready-hero p { margin: 0; font-size: 1.05rem; color: #5D6658; }
+.ready-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; }
+.ready-facts > div { background: #fff; border-radius: 14px; padding: 10px 14px; box-shadow: inset 0 0 0 1px #E6E3D8; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.ready-facts span { font-size: .72rem; color: #8C9686; font-weight: 600; }
+.ready-facts b { font-size: 1.1rem; color: var(--forest); }
+.lock-note { flex: 1; display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; color: #6E776A; font-weight: 700; background: #F1EFE8; padding: 8px 12px; border-radius: 999px; max-width: none; margin-inline-end: 12px; }
+.lock-note.lock { flex: none; background: none; padding: 0; margin: 0; }
+.sensor-dot { width: 9px; height: 9px; border-radius: 50%; background: #3DDC5A; box-shadow: 0 0 0 3px rgba(61, 220, 90, .25); animation: pulse 1.4s infinite; flex: none; }

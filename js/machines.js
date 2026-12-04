@@ -14,7 +14,7 @@
       packaging: 'Packaging', total: 'Total', payment: 'Payment', tapCard: 'Tap card / phone', cash: 'Cash',
       linkPhone: 'Scan your phone to collect a stamp', linked: 'Rewards linked', dispensing: 'Preparing your order',
       verifyQR: 'Payment confirmed', assign: 'Picking your fresh meal', release: 'Packing it in a clean Zad container', ready: 'Ready in the tray',
-      takeMeal: 'Your meal is ready!', takeSub: 'Take it from the tray below', locked: 'The machine opens for the next order once you take your meal', tookIt: 'I took my meal', enjoy: 'Enjoy your meal!', enjoySub: 'Return the container to any Zad station for QAR 4 back.', collectFirst: 'Please take your meal from the tray first',
+      takeMeal: 'Your meal is ready!', takeSub: 'Take it from the tray below', locked: 'Next order opens after pickup', tookIt: 'I took my meal', sensing: 'Tray sensor: waiting for you to take your meal', enjoy: 'Enjoy your meal! Thank you', enjoySub: 'Return the container to any Zad station for QAR 4 back.', collectFirst: 'Please take your meal from the tray first',
       thanks: 'Thank you!', orderNo: 'Order number', newOrder: 'New order', tray: 'Clean containers come out here',
       scanPhone: 'Scan Your Phone', payHere: 'Pay (Cash / Card)', returnTitle: 'Return Your Container', returnSub: 'Get your deposit back instantly',
       scanContainer: 'Scan container', instructions: 'Return instructions', insert: 'Insert container', returnHere: 'Return Used Container Here',
@@ -39,7 +39,7 @@
       packaging: 'التغليف', total: 'الإجمالي', payment: 'الدفع', tapCard: 'المس البطاقة / الهاتف', cash: 'نقدًا',
       linkPhone: 'امسح هاتفك لتحصل على ختم', linked: 'تم ربط المكافآت', dispensing: 'جاري تجهيز طلبك',
       verifyQR: 'تم الدفع', assign: 'نختار وجبتك الطازجة', release: 'نعبيها في عبوة زاد نظيفة', ready: 'جاهزة في درج الاستلام',
-      takeMeal: 'طلبك جاهز!', takeSub: 'خذه من درج الاستلام تحت', locked: 'المكينة ما تستقبل طلب جديد إلا بعد ما تاخذ طلبك', tookIt: 'أخذت طلبي', enjoy: 'بالعافية!', enjoySub: 'رجّع العبوة لأي محطة زاد واسترد ٤ ريال.', collectFirst: 'خذ طلبك من الدرج أول',
+      takeMeal: 'طلبك جاهز!', takeSub: 'خذه من درج الاستلام تحت', locked: 'الطلب الجاي بعد ما تاخذ طلبك', tookIt: 'أخذت طلبي', sensing: 'حساس الدرج: ينتظرك تاخذ طلبك', enjoy: 'بالعافية! وشكرًا لك', enjoySub: 'رجّع العبوة لأي محطة زاد واسترد ٤ ريال.', collectFirst: 'خذ طلبك من الدرج أول',
       thanks: 'شكرًا لك!', orderNo: 'رقم الطلب', newOrder: 'طلب جديد', tray: 'تخرج العبوات النظيفة من هنا',
       scanPhone: 'امسح هاتفك', payHere: 'ادفع (نقدًا / بطاقة)', returnTitle: 'أرجع عبوتك', returnSub: 'استرد التأمين فورًا',
       scanContainer: 'امسح العبوة', instructions: 'تعليمات الإرجاع', insert: 'أدخل العبوة', returnHere: 'أرجع العبوة المستعملة هنا',
@@ -105,7 +105,7 @@
         later(1200, () => {
           try { ZAD.dispense(input, K1.machineId); } catch (e) { return go1('error', { error: e.message }); }
           go1('dispense', { step: 3 });
-          later(900, () => go1('done', { step: 4 }));
+          later(900, () => k1Ready());
         });
       });
     });
@@ -167,6 +167,12 @@
     qs.forEach((q) => Object.entries(q.boxes || {}).forEach(([k, n]) => { boxes[k] = (boxes[k] || 0) + n; }));
     return { qs, boxes, lines: qs.flatMap((q) => q.lines), meals: qs.reduce((s, q) => s + q.mealSubtotal, 0), packaging: qs.reduce((s, q) => s + q.packagingFee, 0), total: qs.reduce((s, q) => s + q.total, 0), containers, free };
   }
+  // meal in the tray: the tray sensor waits for the customer to lift it out (simulated a few seconds later)
+  function k1Ready() {
+    go1('done', { step: 4 });
+    if (window.SHOWCASE && window.SHOWCASE.presenting) return; // the presentation decides when the meal is taken
+    later(4500, () => k1Collect());
+  }
   // the tray sensor sees the meal taken: the orders are complete and the station opens again
   function k1Collect() {
     if (K1.screen !== 'done') return;
@@ -176,7 +182,7 @@
       ['ACCEPTED', 'PREPARING', 'READY', 'COMPLETED'].forEach((st) => { try { ZAD.setOrderStatus(o.id, st); } catch (e) { /* already past this step */ } });
     });
     go1('bye');
-    later(2200, () => { if (K1.screen === 'bye') { k1Reset(); APP.rerender(); } });
+    later(3200, () => { if (K1.screen === 'bye') { k1Reset(); APP.rerender(); } });
   }
   function k1DoPay(method) {
       if (K1.screen !== 'pay') return;
@@ -189,12 +195,12 @@
         K1.orderIds = orders.map((o) => o.id);
         const withBox = orders.filter((o) => o.containerCount);
         K1.orderId = (withBox[0] || orders[0]).id;
-        if (!withBox.length) return go1('done', { step: 4 });
+        if (!withBox.length) return k1Ready();
         go1('dispense', { step: 0, error: null });
         later(800, () => { go1('dispense', { step: 1 }); later(800, () => { go1('dispense', { step: 2 }); later(1100, () => {
           try { withBox.forEach((o) => ZAD.dispense(`ZAD|${o.code}|${o.token}`, K1.machineId)); } catch (e) { return go1('error', { error: e.message }); }
           go1('dispense', { step: 3 });
-          later(900, () => go1('done', { step: 4 }));
+          later(900, () => k1Ready());
         }); }); });
       });
   }
@@ -522,21 +528,25 @@
         const a = o.userId ? ZAD.loyalty(o.userId) : null;
         const others = (K1.orderIds || []).filter((id) => id !== o.id).map((id) => ZAD.order(id)).filter(Boolean);
         return {
-          head: screenHead(t('takeMeal')),
-          body: `<div class="center stack" style="gap:10px">
-            <div class="take-arrow">${icon.arrowD}</div>
-            <h2 style="margin:0">${t('takeMeal')}</h2>
-            <p class="muted" style="margin:0;font-size:1.1rem">${t('takeSub')}</p>
-            <div><span class="muted small">${t('orderNo')}</span> <b class="mono" style="font-size:1.3rem">${o.code}</b>${others.map((x) => ` · <b class="mono">${x.code}</b>`).join('')}</div>
-            ${o.containerCount ? `<p class="small" style="margin:0">${lang === 'ar' ? `رجّع العبوة لأي محطة زاد واسترد ${money(o.depositPer)}.` : `Return the container to any Zad station for ${money(o.depositPer)} back.`}</p>` : ''}
+          head: screenHead(t('thanks')),
+          body: `<div class="ready-wrap">
+            <div class="ready-hero">
+              <div class="take-arrow">${icon.arrowD}</div>
+              <h2>${t('takeMeal')}</h2>
+              <p>${t('takeSub')}</p>
+            </div>
+            <div class="ready-facts">
+              <div><span>${t('orderNo')}</span><b class="mono">${o.code}</b>${others.map((x) => `<b class="mono">${x.code}</b>`).join('')}</div>
+              ${o.containerCount ? `<div><span>${lang === 'ar' ? 'لما ترجّع العبوة' : 'When you return the container'}</span><b>${money(o.depositPer * o.containerCount)} ${lang === 'ar' ? 'ترجع لك' : 'back'}</b></div>` : ''}
+            </div>
             ${a ? stampCard(o.userId, true) : ''}
           </div>`,
-          foot: `<span class="lock-note">🔒 ${t('locked')}</span><span class="spacer"></span><button class="btn btn-primary btn-lg" data-act="k1Collect">${icon.check} ${t('tookIt')}</button>`
+          foot: `<span class="lock-note"><i class="sensor-dot"></i>${t('sensing')}</span><span class="lock-note lock">🔒 ${t('locked')}</span>`
         };
       }
       case 'bye': return {
         head: screenHead(t('enjoy')),
-        body: `<div class="center stack" style="margin:auto"><div class="success-burst">${icon.check}</div><h2 style="margin:0">${t('enjoy')} 🌿</h2><p class="muted">${t('enjoySub')}</p></div>`
+        body: `<div class="ready-wrap"><div class="ready-hero"><div class="success-burst">${icon.check}</div><h2>${t('enjoy')} 🌿</h2><p>${t('enjoySub')}</p></div></div>`
       };
       case 'error': return {
         head: screenHead(''),

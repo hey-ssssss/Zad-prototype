@@ -436,7 +436,7 @@
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') phoneBigClose(); });
   UI.act({ phoneBig(el) { phoneBig(el.dataset.which); }, phoneBigClose() { phoneBigClose(); } });
-  window.SHOWCASE = { zoom: zoomTo, openApp };
+  window.SHOWCASE = { zoom: zoomTo, openApp, get presenting() { return P.on; } };
   // every button on the screen works straight away; touching the screen of the far-away machine also moves the camera in
   window.addEventListener('click', (e) => {
     if (!/^#\/showcase/.test(location.hash) || P.on || !e.target.closest) return;

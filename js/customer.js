@@ -167,6 +167,7 @@
     const el = document.createElement('div');
     el.className = 'push' + (kind ? ' ' + kind : '');
     el.innerHTML = `<div class="push-icon">${UI.leafMark(22, '#fff')}</div><div><div class="push-app">ZAD · now</div><b>${esc(title)}</b><div>${esc(body)}</div></div>`;
+    if (window.PHONE_I18N) PHONE_I18N.translate(el);
     document.body.appendChild(el);
     setTimeout(() => el.classList.add('out'), 4300);
     setTimeout(() => el.remove(), 4800);
@@ -211,6 +212,20 @@
       });
     }
   };
+
+  /* ---------- SETTINGS (phone) ---------- */
+  VIEWS.settings = {
+    iface: 'customer', title: 'Settings',
+    render() {
+      return `<div class="wrap"><section class="block stack" style="padding-top:18px">
+        <h2 style="margin:0">Settings</h2>
+        ${UI.langCard()}
+        ${ZAD.currentUser() ? '<a class="card flat row between" href="#/profile" style="text-decoration:none;color:inherit"><b>Profile & history</b><span>›</span></a>' : ''}
+        <div class="card small muted"><b style="color:var(--ink)">About</b><div>Zad prototype · payments, refunds and machines are simulated.</div></div>
+      </section></div>`;
+    }
+  };
+  UI.act({ phoneLang(el) { if (window.PHONE_I18N) { PHONE_I18N.set(el.dataset.l); APP.rerender(); } } });
 
   /* ---------- HOME ---------- */
   VIEWS.home = {
@@ -326,7 +341,7 @@
           const q = mine[m.id] || 0;
           return `<div class="menu-item" style="${m.available ? '' : 'opacity:.5'}">
             <div class="emo">${esc(m.emoji)}</div>
-            <div class="info"><h4>${esc(m.name)}</h4><div class="small muted">${esc(m.desc)}</div>
+            <div class="info"><h4>${esc(m.name)}</h4><div class="small muted dish-desc">${esc(m.desc)}</div>
               <div class="row between" style="margin-top:6px"><span class="price">${money(m.price)}</span>
               ${!m.available ? '<span class="pill s-CANCELLED">Sold out</span>' : q ? `<span class="qty"><button class="icon-btn" data-act="decItem" data-id="${m.id}" aria-label="Remove one">−</button><b>${q}</b><button class="icon-btn" data-act="addItem" data-id="${m.id}" aria-label="Add one">+</button></span>` : `<button class="btn btn-sm btn-primary" data-act="addItem" data-id="${m.id}">${icon.plus} Add</button>`}
               </div>

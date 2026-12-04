@@ -572,6 +572,7 @@
             <div class="ready-facts">
               <div><span>${t('orderNo')}</span><b class="mono">${o.code}</b>${others.map((x) => `<b class="mono">${x.code}</b>`).join('')}</div>
               ${o.containerCount ? `<div><span>${lang === 'ar' ? 'لما ترجّع العبوة' : 'When you return the container'}</span><b>${money(o.depositPer * o.containerCount)} ${lang === 'ar' ? 'ترجع لك' : 'back'}</b></div>` : ''}
+              <div><span>${lang === 'ar' ? 'معاها في الدرج' : 'Also in the tray'}</span><b>🍴 ${lang === 'ar' ? 'طقم ملاعق ستيل' : 'Steel cutlery set'}</b></div>
             </div>
             ${a ? stampCard(o.userId, true) : ''}
           </div>`,
@@ -988,7 +989,7 @@
           </div>
         </div>
         <div class="st-tray ${waitingPickup ? 'waiting' : ''}" ${waitingPickup ? 'data-act="k1Collect" role="button" title="Take your meal"' : ''}>
-          <div class="tray-inner">${showBoxes ? trayBoxes().slice(0, 4).map((k, i) => `<div class="tray-box ${K1.screen === 'dispense' || K1.screen === 'prep' ? 'drop' : ''}" style="animation-delay:${i * 0.15}s">${UI.boxArt(k, 96)}</div>`).join('') : ''}${waitingPickup ? `<span class="tray-take">${ar ? '👆 اضغط لأخذ طلبك' : '👆 Tap to take your meal'}</span>` : ''}</div>
+          <div class="tray-inner">${showBoxes ? trayBoxes().slice(0, 4).map((k, i) => `<div class="tray-box ${K1.screen === 'dispense' || K1.screen === 'prep' ? 'drop' : ''}" style="animation-delay:${i * 0.15}s">${UI.boxArt(k, 96)}</div>`).join('') + `<div class="tray-box cutlery ${K1.screen === 'prep' ? 'drop' : ''}" style="animation-delay:.3s" title="${ar ? 'طقم ملاعق وشوك ستيل' : 'Steel cutlery set'}">${UI.cutleryArt(44)}</div>` : ''}${waitingPickup ? `<span class="tray-take">${ar ? '👆 اضغط لأخذ طلبك' : '👆 Tap to take your meal'}</span>` : ''}</div>
           <div class="tray-label">${waitingPickup ? (ar ? '● طلبك هنا' : '● Your meal is here') : (ar ? 'استلم طلبك' : 'Pick up')}</div>
         </div>
         <div class="st-lower"><div class="st-vent"></div><span class="engr">زاد · Zad</span><div class="st-kick"></div></div>
@@ -999,6 +1000,7 @@
 
   /* Hooks used by the Machine + Phone screen (the phone sends scans to these machines) */
   window.KIOSK = {
+    AR_NAMES,
     showcase: false,
     m1Machine, m2Machine, machinePicker, stationMachine,
     K1, K2, ST, go1, go2, k1Reset, k2Reset, k2Sense, k2Clean, pay: k1DoPay,

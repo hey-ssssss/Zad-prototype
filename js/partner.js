@@ -107,6 +107,21 @@
     }
   };
 
+  /* ---------- SETTINGS: language and which business uses the phone ---------- */
+  VIEWS['biz-settings'] = {
+    iface: 'partner', title: 'Settings',
+    render() {
+      const t = ZAD.truck(partnerId());
+      return `<div class="wrap"><section class="block stack" style="padding-top:14px">
+        <h2 style="margin:0">Settings</h2>
+        ${UI.langCard()}
+        <div class="card stack" style="gap:8px"><b>Business account</b><span class="small muted">Which partner is using this phone.</span>
+          <select class="bz-switch" style="max-width:none;width:100%;padding:10px" data-change="bizSwitch" aria-label="Business">${ZAD.db.trucks.map((x) => `<option value="${x.id}" ${x.id === t.id ? 'selected' : ''}>${esc(x.emoji)} ${esc(x.name)}</option>`).join('')}</select></div>
+        <div class="card small muted"><b style="color:var(--ink)">About</b><div>Zad prototype · payments, refunds and machines are simulated.</div></div>
+      </section></div>`;
+    }
+  };
+
   UI.act({
     bizRefill(el) { const n = ZAD.restock(el.dataset.m, el.dataset.id); UI.toast(`Refilled +${n}`); },
     bizRefillAll(el) { const n = ZAD.restockTruck(partnerId(), el.dataset.m); UI.toast(n ? `Machine refilled · +${n} meals` : 'Already full'); },
@@ -133,6 +148,7 @@
     const el = document.createElement('div');
     el.className = 'push' + (hl ? ' hl' : '');
     el.innerHTML = `<div class="push-icon">${UI.leafMark(22, '#fff')}</div><div><div class="push-app">ZAD BUSINESS · now</div><b>${esc(title)}</b><div>${esc(body)}</div></div>`;
+    if (window.PHONE_I18N) PHONE_I18N.translate(el);
     document.body.appendChild(el);
     setTimeout(() => el.classList.add('out'), 4300);
     setTimeout(() => el.remove(), 4800);

@@ -221,5 +221,22 @@
     return `<svg class="box-art" viewBox="0 18 120 64" width="${w || 60}" aria-hidden="true">${defs}${body}</svg>`;
   }
 
-  window.UI = { boxArt, barcode, EMBED, esc, money, icon, logo, leafMark, qr, pill, simTag, fmtTime, fmtDate, fmtDateTime, pct, methodLabel, stamps, rewardMessage, ordinal, toast, modal, closeModal, act, safely, download, csv };
+  // Language card for the phone apps' Settings pages
+  function langCard() {
+    const cur = window.PHONE_I18N ? PHONE_I18N.get() : 'en';
+    return `<div class="card stack" style="gap:10px"><div><b>Language</b><div class="small muted">Choose the language of the app.</div></div>
+      <div class="lang-pick"><button class="${cur === 'en' ? 'on' : ''}" data-act="phoneLang" data-l="en"><span dir="ltr">English</span></button><button class="${cur === 'ar' ? 'on' : ''}" data-act="phoneLang" data-l="ar"><span dir="rtl" lang="ar">العربية</span></button></div></div>`;
+  }
+  // a reusable steel cutlery set (fork, knife, spoon) wrapped in a Zad band
+  function cutleryArt(w) {
+    const h = Math.round(w * 1.15);
+    return `<svg class="cutlery-art" width="${w}" height="${h}" viewBox="0 0 60 70" aria-label="Steel cutlery set"><defs><linearGradient id="stl" x1="0" x2="1"><stop offset="0" stop-color="#9AA3A6"/><stop offset=".45" stop-color="#F2F5F6"/><stop offset="1" stop-color="#8C9598"/></linearGradient></defs>
+      <g fill="url(#stl)" stroke="#6E777A" stroke-width=".6">
+        <path d="M12 4h2v14h1.5V4h2v14h1.5V4h2v16c0 3-2 5-3.5 5.5V66a2 2 0 0 1-4 0V25.5C14 25 12 23 12 20z"/>
+        <path d="M30 4c4 2 6 9 6 18 0 3-1.5 4-3 4.5V66a2 2 0 0 1-4 0V4z"/>
+        <path d="M46 4c4 0 6.5 4.5 6.5 10S50 23.5 48 24.5V66a2 2 0 0 1-4 0V24.5C42 23.5 39.5 20 39.5 14S42 4 46 4z"/>
+      </g>
+      <rect x="8" y="40" width="48" height="10" rx="3" fill="#3D5A33"/><text x="32" y="47.6" text-anchor="middle" font-size="6.5" font-weight="800" fill="#fff" font-family="sans-serif">ZAD</text></svg>`;
+  }
+  window.UI = { cutleryArt, langCard, boxArt, barcode, EMBED, esc, money, icon, logo, leafMark, qr, pill, simTag, fmtTime, fmtDate, fmtDateTime, pct, methodLabel, stamps, rewardMessage, ordinal, toast, modal, closeModal, act, safely, download, csv };
 })();

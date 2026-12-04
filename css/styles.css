@@ -966,3 +966,11 @@ body.embed main { overflow-x: hidden; }
 .prep-steps .done i { background: var(--forest); color: #fff; }
 .prep-steps .now { color: #1B2A12; }
 .prep-steps .now i { background: var(--lime); color: #1B2A12; box-shadow: 0 0 0 4px rgba(184, 230, 46, .3); }
+/* phone language picker */
+.lang-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lang-pick button { font: inherit; font-weight: 800; padding: 12px; border-radius: 14px; border: 2px solid #E2E0D4; background: #fff; cursor: pointer; color: var(--ink, #1F2A1E); }
+.lang-pick button.on { border-color: var(--forest); background: #EEF5E4; color: var(--forest); }
+body.embed.rtl { font-family: 'Tajawal', 'Plus Jakarta Sans', sans-serif; }
+body.embed.rtl .mono, body.embed.rtl .steel-tag { direction: ltr; unicode-bidi: isolate; }
+body.embed.rtl .dish-desc { display: none; }
+.tray-box.cutlery { display: grid; place-items: center; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .4)); }

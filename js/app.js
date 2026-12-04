@@ -47,7 +47,7 @@
     return `<div class="statusbar"><b>9:41</b><span>●●● 5G ▮</span></div>
       <header class="site-header"><div class="wrap">
         <a href="#/wallet" style="text-decoration:none">${UI.logo({ size: 28 })}</a>
-        <div class="header-actions"><a class="icon-btn cart-btn" href="#/cart" aria-label="Cart">${icon.cart.replace('<svg', '<svg style="width:18px"')}${n ? `<span class="badge">${n}</span>` : ''}</a></div>
+        <div class="header-actions"><a class="icon-btn" href="#/settings" aria-label="Settings">${icon.settings.replace('<svg', '<svg style="width:18px"')}</a><a class="icon-btn cart-btn" href="#/cart" aria-label="Cart">${icon.cart.replace('<svg', '<svg style="width:18px"')}${n ? `<span class="badge">${n}</span>` : ''}</a></div>
       </div></header>
       <main>${inner}</main>
       <nav class="mobile-nav">${nav.map(([k, href, ic, l]) => `<a href="${href}" class="${on(k) ? 'on' : ''}">${icon[ic]}${l}</a>`).join('')}</nav>`;
@@ -57,7 +57,7 @@
     const nav = [['biz', '#/biz', 'box', 'Machines'], ['biz-sales', '#/biz-sales', 'chart', 'Sales'], ['biz-ads', '#/biz-ads', 'sparkle', 'Advertise']];
     return `<div class="statusbar"><b>9:41</b><span>●●● 5G ▮</span></div>
       <header class="site-header biz-header"><div class="wrap">
-        <a href="#/biz" style="text-decoration:none">${UI.logo({ size: 28 })}</a><span class="biz-tag">Business</span>
+        <a href="#/biz" style="text-decoration:none">${UI.logo({ size: 28 })}</a><span class="biz-tag">Business</span><span style="flex:1"></span><a class="icon-btn" href="#/biz-settings" aria-label="Settings">${icon.settings.replace('<svg', '<svg style="width:18px"')}</a>
       </div></header>
       <main>${inner}</main>
       <nav class="mobile-nav">${nav.map(([k, href, ic, l]) => `<a href="${href}" class="${r.name === k ? 'on' : ''}">${icon[ic] || icon.box}${l}</a>`).join('')}</nav>`;
@@ -105,6 +105,7 @@
     root.innerHTML = (UI.EMBED ? '' : demoBar(r, view)) +(view.iface === 'partner' ? bizShell(r, inner) : view.iface === 'customer' ? customerShell(r, inner) : `<main>${inner}</main>`);
     document.title = `${view.title} · Zad | زاد`;
     if (view.after) UI.safely(() => view.after(r));
+    if (UI.EMBED && window.PHONE_I18N) { PHONE_I18N.applyDir(); PHONE_I18N.translate(root); }
     if (isNav) window.scrollTo(0, 0);
   }
 
@@ -154,6 +155,8 @@
   });
   document.addEventListener('focusout', () => { if (pendingRemote) setTimeout(() => { if (!isTyping() && pendingRemote) { pendingRemote = false; rerender(); } }, 50); });
   window.addEventListener('hashchange', () => render(true));
+  // the language chosen in one phone app applies to the other one too
+  window.addEventListener('storage', (e) => { if (UI.EMBED && e.key === 'zad_phone_lang') rerender(); });
   render(true);
   if (UI.EMBED) { if (BIZ_APP) window.BIZ.init(); else window.PHONE.init(); }
 })();

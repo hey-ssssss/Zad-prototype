@@ -152,17 +152,17 @@
         const K = window.KIOSK;
         await sleep(1300);
         K.pay('card');
-        await waitFor(() => K.K1.screen === 'dispense' || K.K1.screen === 'error');
+        await waitFor(() => K.K1.screen === 'prep' || K.K1.screen === 'dispense' || K.K1.screen === 'error');
         P.orderId = K.K1.orderId;
       }
     },
     {
-      t: ['Your meal comes out in the tray', 'وجبتك تطلع في درج الاستلام'],
-      d: ['The station packs your fresh meal in a sanitised stainless-steel container and puts it in the pick-up tray. Your phone tells you it is ready.', 'المحطة تعبّي وجبتك الطازجة في عبوة ستانلس ستيل معقّمة وتحطها في درج الاستلام، وجوالك يقول لك إنها جاهزة.'],
+      t: ['Your meal is heated and comes out', 'وجبتك تتسخن وتطلع لك'],
+      d: ['The screen shows how far along your meal is — picked, heated, packed in a clean steel container — then it drops into the pick-up tray and your phone says it is ready.', 'الشاشة توريك وين وصل طلبك بالنسبة — نختاره، نسخّنه، نعبيه في عبوة ستيل نظيفة — بعدين ينزل في درج الاستلام وجوالك يقول لك إنه جاهز.'],
       hl: ['tray', 'phone'], zoom: false,
       async run() {
         const K = window.KIOSK;
-        await waitFor(() => K.K1.screen === 'done' || K.K1.screen === 'error');
+        await waitFor(() => K.K1.screen === 'done' || K.K1.screen === 'error', 25000);
         const o = ZAD.order(P.orderId);
         P.cid = o ? o.containerIds[0] : null;
         phone({ zad: 'nav', hash: '#/wallet' });

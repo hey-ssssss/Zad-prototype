@@ -14,7 +14,8 @@
       packaging: 'Packaging', total: 'Total', payment: 'Payment', tapCard: 'Tap card / phone', cash: 'Cash',
       linkPhone: 'Scan your phone to collect a stamp', linked: 'Rewards linked', dispensing: 'Preparing your order',
       verifyQR: 'Payment confirmed', assign: 'Picking your fresh meal', release: 'Packing it in a clean Zad container', ready: 'Ready in the tray',
-      takeMeal: 'Your meal is ready!', takeSub: 'Take it from the tray below', locked: 'Next order opens after pickup', tookIt: 'I took my meal', sensing: 'Tray sensor: waiting for you to take your meal', enjoy: 'Enjoy your meal! Thank you', enjoySub: 'Return the container to any Zad station for QAR 4 back.', collectFirst: 'Please take your meal from the tray first',
+      prepTitle: 'Preparing your order', prepSub: 'Just a moment — we are heating your meal', prepMsgs: ['Picking your fresh meal', 'Heating it up 🔥', 'Packing it in a clean Zad container', 'Almost ready…'], prepSteps: ['Picked', 'Heated', 'Packed', 'Ready'],
+      takeMeal: 'Your order is ready!', takeSub: 'Take it from the pick-up tray below', locked: 'Next order opens after pickup', tookIt: 'I took my meal', sensing: 'Tray sensor: waiting for you to take your meal', enjoy: 'Thank you — enjoy your meal!', enjoySub: 'Return the container to any Zad station for QAR 4 back.', collectFirst: 'Please take your meal from the tray first',
       thanks: 'Thank you!', orderNo: 'Order number', newOrder: 'New order', tray: 'Clean containers come out here',
       scanPhone: 'Scan Your Phone', payHere: 'Pay (Cash / Card)', returnTitle: 'Return Your Container', returnSub: 'Get your deposit back instantly',
       scanContainer: 'Scan container', instructions: 'Return instructions', insert: 'Insert container', returnHere: 'Return Used Container Here',
@@ -39,7 +40,8 @@
       packaging: 'التغليف', total: 'الإجمالي', payment: 'الدفع', tapCard: 'المس البطاقة / الهاتف', cash: 'نقدًا',
       linkPhone: 'امسح هاتفك لتحصل على ختم', linked: 'تم ربط المكافآت', dispensing: 'جاري تجهيز طلبك',
       verifyQR: 'تم الدفع', assign: 'نختار وجبتك الطازجة', release: 'نعبيها في عبوة زاد نظيفة', ready: 'جاهزة في درج الاستلام',
-      takeMeal: 'طلبك جاهز!', takeSub: 'خذه من درج الاستلام تحت', locked: 'الطلب الجاي بعد ما تاخذ طلبك', tookIt: 'أخذت طلبي', sensing: 'حساس الدرج: ينتظرك تاخذ طلبك', enjoy: 'بالعافية! وشكرًا لك', enjoySub: 'رجّع العبوة لأي محطة زاد واسترد ٤ ريال.', collectFirst: 'خذ طلبك من الدرج أول',
+      prepTitle: 'نجهّز طلبك', prepSub: 'لحظات من فضلك — قاعدين نسخّن وجبتك', prepMsgs: ['نختار وجبتك الطازجة', 'نسخّن وجبتك 🔥', 'نعبيها في عبوة زاد نظيفة', 'تقريبًا جاهزة…'], prepSteps: ['اختيار', 'تسخين', 'تعبئة', 'جاهز'],
+      takeMeal: 'طلبك جاهز! استلمه', takeSub: 'خذه من درج الاستلام تحت', locked: 'الطلب الجاي بعد ما تاخذ طلبك', tookIt: 'أخذت طلبي', sensing: 'حساس الدرج: ينتظرك تاخذ طلبك', enjoy: 'بالعافية! وشكرًا لك', enjoySub: 'رجّع العبوة لأي محطة زاد واسترد ٤ ريال.', collectFirst: 'خذ طلبك من الدرج أول',
       thanks: 'شكرًا لك!', orderNo: 'رقم الطلب', newOrder: 'طلب جديد', tray: 'تخرج العبوات النظيفة من هنا',
       scanPhone: 'امسح هاتفك', payHere: 'ادفع (نقدًا / بطاقة)', returnTitle: 'أرجع عبوتك', returnSub: 'استرد التأمين فورًا',
       scanContainer: 'امسح العبوة', instructions: 'تعليمات الإرجاع', insert: 'أدخل العبوة', returnHere: 'أرجع العبوة المستعملة هنا',
@@ -66,7 +68,8 @@
 
   let timer = null;
   const later = (ms, fn) => { clearTimeout(timer); timer = setTimeout(() => UI.safely(fn), ms); };
-  const stopTimer = () => clearTimeout(timer);
+  let prepTimer = null;
+  const stopTimer = () => { clearTimeout(timer); clearInterval(prepTimer); prepTimer = null; };
 
   function machinePicker(type, current, key) {
     const ms = ZAD.db.machines.filter((m) => m.type === type);
@@ -167,11 +170,47 @@
     qs.forEach((q) => Object.entries(q.boxes || {}).forEach(([k, n]) => { boxes[k] = (boxes[k] || 0) + n; }));
     return { qs, boxes, lines: qs.flatMap((q) => q.lines), meals: qs.reduce((s, q) => s + q.mealSubtotal, 0), packaging: qs.reduce((s, q) => s + q.packagingFee, 0), total: qs.reduce((s, q) => s + q.total, 0), containers, free };
   }
+  // the meal is picked, heated and packed while the customer watches the percentage climb
+  const PREP_MS = 11000;
+  function k1Prepare(withBox) {
+    stopTimer();
+    K1.pct = 0; K1.prepAt = Date.now();
+    go1('prep', { step: 0 });
+    let packed = false;
+    prepTimer = setInterval(() => UI.safely(() => {
+      const pct = Math.min(100, Math.round(((Date.now() - K1.prepAt) / PREP_MS) * 100));
+      K1.pct = pct;
+      const stage = pct >= 85 ? 3 : pct >= 55 ? 2 : pct >= 25 ? 1 : 0;
+      if (!packed && pct >= 60) {
+        packed = true;
+        try { withBox.forEach((o) => ZAD.dispense(`ZAD|${o.code}|${o.token}`, K1.machineId)); } catch (e) { stopTimer(); return go1('error', { error: e.message }); }
+      }
+      if (pct >= 100) { clearInterval(prepTimer); prepTimer = null; return k1Ready(); }
+      if (stage !== K1.step) { K1.step = stage; APP.rerender(); return; }
+      const n = document.querySelector('.prep-num'); if (n) n.textContent = pct + '%';
+      const r = document.querySelector('.prep-ring .val'); if (r) r.style.strokeDashoffset = String(PREP_C * (1 - pct / 100));
+    }), 120);
+  }
+  const PREP_C = 2 * Math.PI * 70;
+  function prepScreen() {
+    const pct = K1.pct || 0;
+    const msgs = t('prepMsgs'); const steps = t('prepSteps');
+    return {
+      head: screenHead(t('prepTitle')),
+      body: `<div class="prep">
+        <div class="prep-ring"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" class="bg"/><circle cx="80" cy="80" r="70" class="val" style="stroke-dasharray:${PREP_C};stroke-dashoffset:${PREP_C * (1 - pct / 100)}"/></svg>
+          <div class="prep-mid"><b class="prep-num">${pct}%</b><span>${K1.step === 1 ? '🔥' : K1.step === 2 ? '📦' : K1.step === 3 ? '✨' : '🍽️'}</span></div></div>
+        <h2>${msgs[K1.step] || msgs[0]}</h2>
+        <p class="muted">${t('prepSub')}</p>
+        <div class="prep-steps">${steps.map((x, i) => `<span class="${i < K1.step ? 'done' : i === K1.step ? 'now' : ''}"><i>${i < K1.step ? '✓' : i + 1}</i>${x}</span>`).join('')}</div>
+      </div>`
+    };
+  }
   // meal in the tray: the tray sensor waits for the customer to lift it out (simulated a few seconds later)
   function k1Ready() {
     go1('done', { step: 4 });
     if (window.SHOWCASE && window.SHOWCASE.presenting) return; // the presentation decides when the meal is taken
-    later(4500, () => k1Collect());
+    later(8000, () => k1Collect());
   }
   // the tray sensor sees the meal taken: the orders are complete and the station opens again
   function k1Collect() {
@@ -182,7 +221,7 @@
       ['ACCEPTED', 'PREPARING', 'READY', 'COMPLETED'].forEach((st) => { try { ZAD.setOrderStatus(o.id, st); } catch (e) { /* already past this step */ } });
     });
     go1('bye');
-    later(3200, () => { if (K1.screen === 'bye') { k1Reset(); APP.rerender(); } });
+    later(5500, () => { if (K1.screen === 'bye') { k1Reset(); APP.rerender(); } });
   }
   function k1DoPay(method) {
       if (K1.screen !== 'pay') return;
@@ -195,13 +234,7 @@
         K1.orderIds = orders.map((o) => o.id);
         const withBox = orders.filter((o) => o.containerCount);
         K1.orderId = (withBox[0] || orders[0]).id;
-        if (!withBox.length) return k1Ready();
-        go1('dispense', { step: 0, error: null });
-        later(800, () => { go1('dispense', { step: 1 }); later(800, () => { go1('dispense', { step: 2 }); later(1100, () => {
-          try { withBox.forEach((o) => ZAD.dispense(`ZAD|${o.code}|${o.token}`, K1.machineId)); } catch (e) { return go1('error', { error: e.message }); }
-          go1('dispense', { step: 3 });
-          later(900, () => k1Ready());
-        }); }); });
+        k1Prepare(withBox);
       });
   }
 
@@ -498,6 +531,7 @@
         };
       }
       case 'pay': return payScreen();
+      case 'prep': return prepScreen();
       case 'processing': return {
         head: screenHead(t('payment')),
         body: `<div class="center stack" style="margin:auto"><div class="scanner" style="margin:0 auto;width:120px;height:120px"><i></i></div><h2>${t('processing')}</h2><p class="muted">${K1.method === 'apple_pay' ? 'Hold your phone near the reader…' : (lang === 'ar' ? 'قرّب البطاقة من القارئ…' : 'Hold card near the reader…')}</p></div>`
@@ -921,7 +955,7 @@
   function stationMachine() {
     const ar = lang === 'ar';
     const sc = stationScreen();
-    const showBoxes = ST.mode === 'order' && ((K1.screen === 'dispense' && K1.step >= 3) || K1.screen === 'done');
+    const showBoxes = ST.mode === 'order' && ((K1.screen === 'dispense' && K1.step >= 3) || (K1.screen === 'prep' && K1.step >= 3) || K1.screen === 'done');
     const waitingPickup = ST.mode === 'order' && K1.screen === 'done';
     const slotOpen = ST.mode === 'return' && K2.screen === 'insert';
     const inserting = ST.mode === 'return' && K2.screen === 'sensing';
@@ -954,7 +988,7 @@
           </div>
         </div>
         <div class="st-tray ${waitingPickup ? 'waiting' : ''}" ${waitingPickup ? 'data-act="k1Collect" role="button" title="Take your meal"' : ''}>
-          <div class="tray-inner">${showBoxes ? trayBoxes().slice(0, 4).map((k, i) => `<div class="tray-box ${K1.screen === 'dispense' ? 'drop' : ''}" style="animation-delay:${i * 0.15}s">${UI.boxArt(k, 96)}</div>`).join('') : ''}${waitingPickup ? `<span class="tray-take">${ar ? '👆 اضغط لأخذ طلبك' : '👆 Tap to take your meal'}</span>` : ''}</div>
+          <div class="tray-inner">${showBoxes ? trayBoxes().slice(0, 4).map((k, i) => `<div class="tray-box ${K1.screen === 'dispense' || K1.screen === 'prep' ? 'drop' : ''}" style="animation-delay:${i * 0.15}s">${UI.boxArt(k, 96)}</div>`).join('') : ''}${waitingPickup ? `<span class="tray-take">${ar ? '👆 اضغط لأخذ طلبك' : '👆 Tap to take your meal'}</span>` : ''}</div>
           <div class="tray-label">${waitingPickup ? (ar ? '● طلبك هنا' : '● Your meal is here') : (ar ? 'استلم طلبك' : 'Pick up')}</div>
         </div>
         <div class="st-lower"><div class="st-vent"></div><span class="engr">زاد · Zad</span><div class="st-kick"></div></div>

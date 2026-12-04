@@ -989,3 +989,9 @@ body.embed .kpi-row .kpi { padding: 10px 12px; }
 body.embed .kpi-row .kpi .lbl { font-size: .72rem; }
 body.embed .kpi-row .kpi .val { font-size: 1.25rem; }
 body.embed .kpi-row .kpi .sub { font-size: .68rem; }
+
+/* 360 side poster: tidy QR card (QR on top, label under it) */
+.m-poster .m-qr { flex-direction: column; gap: 6px; background: #fff; border: 1px solid #E2E0D4; border-radius: 14px; padding: 10px 14px 8px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.m-poster .m-qr .qr { flex: none; width: 76px !important; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.m-poster .m-qr span { font-size: .74rem; color: var(--forest); white-space: nowrap; }
+.m-poster .m-adpanel span { line-height: 1.35; }

@@ -904,12 +904,12 @@
      on the station itself), plus a house slide inviting businesses to advertise. */
   const AD_SECS = 4;
   const SLOGANS = [
-    ['Skip the plastic. Keep the taste.', 'اترك البلاستيك… وخلّ الطعم'],
-    ['One container. A hundred meals.', 'عبوة وحدة… مية وجبة'],
-    ['Our planet deserves better than plastic.', 'عالمنا يستاهل أحسن من البلاستيك'],
-    ['Every return keeps Qatar cleaner.', 'كل عبوة ترجعها… قطر أنظف'],
-    ['Eat well. Return it. Repeat.', 'كُل، رجّع، وكرّر'],
-    ['Good food tastes better without waste.', 'الأكل أطيب بدون نفايات']
+    ['Make a difference, one meal at a time.', 'اصنع الفرق… وجبة بوجبة'],
+    ['Small return. Big impact.', 'رجعة صغيرة… أثر كبير'],
+    ['Your meal, our planet, one choice.', 'وجبتك، عالمنا، قرار واحد'],
+    ['Be the change you can taste.', 'كن التغيير اللي تتذوقه'],
+    ['Every return is a step toward a greener Qatar.', 'كل عبوة ترجعها خطوة لقطر أخضر'],
+    ['Eat well. Return it. Repeat.', 'كُل، رجّع، وكرّر']
   ];
   const rotIndex = (n, secs) => Math.floor(Date.now() / (secs * 1000)) % n;
   function adSlides() {
@@ -970,7 +970,7 @@
         <div class="w-steps" dir="${dir()}">
           <span><i>1</i>${ar ? 'امسح' : 'Scan'}</span><span><i>2</i>${ar ? 'أدخل' : 'Insert'}</span><span><i>3</i>${ar ? '٤ ريال' : 'QAR 4 back'}</span>
         </div>
-        <div class="wing-sticker" dir="${dir()}">${ar ? 'عالمنا يستاهل أحسن من البلاستيك' : 'Our planet deserves better than plastic'}</div>
+        <div class="wing-sticker" dir="${dir()}">${ar ? 'اصنع الفرق… رجّع عبوتك' : 'Make a difference — return your container'}</div>
         <div class="w-kick"></div>
       </div>
       <div class="st-main">

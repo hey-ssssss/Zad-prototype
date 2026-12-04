@@ -475,10 +475,10 @@
       <div class="m-row"><div class="m-screen"><div class="m-scr-head">${ar ? 'شو تبي تاكل؟' : 'What would you like?'}</div><div class="m-food">${food.map((f) => `<span>${f}</span>`).join('')}</div><div class="m-btn">${ar ? 'ابدأ الطلب' : 'Start order'}</div></div>
         <div class="m-side"><div class="m-scan"></div><div class="m-tap">${icon.nfc}</div><div class="m-glass">${Array.from({ length: Math.min(n, 7) }, () => '<i></i>').join('')}</div></div></div>
       <div class="m-tray"><i></i><span>${ar ? 'استلم طعامك هنا' : 'Collect your food here'}</span></div>
-      <div class="m-lower"><span>🌿 ${ar ? 'كُل، رجّع، وكرّر' : 'Eat well. Return it. Repeat.'}</span><div class="m-vents"></div></div>`;
+      <div class="m-lower"><span>🌿 ${ar ? 'اصنع الفرق… وجبة بوجبة' : 'Make a difference, one meal at a time.'}</span><div class="m-vents"></div></div>`;
     const right = `<div class="m-poster"><div class="m-vlogo">${UI.logo({ size: 34 })}</div>
       <div class="m-adpanel"><span class="ad-badge">${ar ? 'إعلان' : 'AD'}</span><b>${esc(ar && ad.businessAr ? ad.businessAr : ad.business)}</b><span>${esc(ar && ad.messageAr ? ad.messageAr : ad.message)}</span></div>
-      <div class="m-slogan">${ar ? 'عبوة وحدة… مية وجبة' : 'One container. A hundred meals.'}</div>
+      <div class="m-slogan">${ar ? 'رجعة صغيرة… أثر كبير' : 'Small return. Big impact.'}</div>
       <div class="m-qr">${UI.qr('https://zad.qa/app', { size: 64 })}<span>${ar ? 'حمّل تطبيق زاد' : 'Get the Zad app'}</span></div>
       <div class="st-help">☎ ${ar ? 'الخط الساخن' : 'Hotline'} 800 9232</div></div>`;
     const back = `<div class="m-back"><div class="m-door"><div class="m-handle"></div><b>${ar ? 'باب الصيانة' : 'Service door'}</b><span>${ar ? 'تعبئة العبوات النظيفة' : 'Clean container loading'}</span></div>
@@ -486,7 +486,7 @@
       <div class="m-plate"><span class="led"></span><b>${ar ? 'متصل بمركز زاد' : 'Connected to Zad HQ'}</b><span>Unit KAT-01 · ${ar ? 'مراقبة عن بُعد' : 'remote monitored'}</span></div>
       <div class="m-ports"><i></i><i></i><i></i><span>${ar ? 'كهرباء · ماء · تصريف' : 'Power · Water · Drain'}</span></div></div>`;
     const wingFront = `<div class="w-front"><b>${ar ? 'أرجع العبوة هنا' : 'Return container here'}</b><div class="w-scanner on"><div class="glass"></div>${ar ? 'امسح الباركود' : 'Scan barcode'}</div><div class="w-slot"></div><ol><li>${ar ? 'امسح الباركود' : 'Scan barcode'}</li><li>${ar ? 'أدخل' : 'Insert'}</li><li>${ar ? 'استرد ٤ ريال' : 'Get QAR 4'}</li></ol></div>`;
-    const wingLeft = `<div class="w-left"><div class="m-recycle">${icon.recycle}</div><b>${ar ? 'عالمنا يستاهل أحسن من البلاستيك' : 'Our planet deserves better than plastic'}</b><span>${ar ? 'أرجع عبوتك 🌍' : 'Return your container 🌍'}</span></div>`;
+    const wingLeft = `<div class="w-left"><div class="m-recycle">${icon.recycle}</div><b>${ar ? 'اصنع الفرق… رجّع عبوتك' : 'Make a difference — return your container'}</b><span>${ar ? 'أرجع عبوتك 🌍' : 'Return your container 🌍'}</span></div>`;
     const wingBack = `<div class="m-back"><div class="m-door small"><div class="m-handle"></div><b>${ar ? 'وحدة الغسيل والتعقيم' : 'Washing & sanitising unit'}</b><span>82 °C</span></div><div class="m-vents"></div></div>`;
     return `<div class="m3d-wrap" data-m3d="1">
       <div class="m3d-floor"></div>

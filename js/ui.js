@@ -224,7 +224,7 @@
   // Language card for the phone apps' Settings pages
   function langCard() {
     const cur = window.PHONE_I18N ? PHONE_I18N.get() : 'en';
-    return `<div class="card stack" style="gap:10px"><div><b>Language</b><div class="small muted">Choose the language of the app.</div></div>
+    return `<div class="card stack lang-card" style="gap:10px"><div class="lang-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><b>Language</b></div>
       <div class="lang-pick"><button class="${cur === 'en' ? 'on' : ''}" data-act="phoneLang" data-l="en"><span dir="ltr">English</span></button><button class="${cur === 'ar' ? 'on' : ''}" data-act="phoneLang" data-l="ar"><span dir="rtl" lang="ar">العربية</span></button></div></div>`;
   }
   // a reusable steel cutlery set (fork, knife, spoon) wrapped in a Zad band

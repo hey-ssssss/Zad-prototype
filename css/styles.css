@@ -978,3 +978,14 @@ body.embed.rtl .dish-desc { display: none; }
 /* globe language button in top bar */
 .demo-bar .globe-btn { margin-left: 8px; border: 1px solid rgba(255,255,255,.25); font-weight: 700; }
 .demo-bar .globe-btn svg { width: 17px; height: 17px; }
+
+/* profile: globe language card + compact stats on phone */
+.lang-head { display: flex; align-items: center; gap: 8px; }
+.lang-head svg { width: 20px; height: 20px; color: var(--forest); }
+.lang-card { padding: 12px 14px; }
+.lang-card .lang-pick button { padding: 9px; }
+body.embed .grid.kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+body.embed .kpi-row .kpi { padding: 10px 12px; }
+body.embed .kpi-row .kpi .lbl { font-size: .72rem; }
+body.embed .kpi-row .kpi .val { font-size: 1.25rem; }
+body.embed .kpi-row .kpi .sub { font-size: .68rem; }

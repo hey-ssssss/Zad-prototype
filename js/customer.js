@@ -653,7 +653,8 @@
       return `<div class="wrap"><section class="block">
         <div class="row between"><div class="row"><span class="avatar" style="width:54px;height:54px;font-size:1.3rem">${esc(u.name[0])}</span><div><h2 style="margin:0">${esc(u.name)}</h2><div class="muted small">${esc(u.email || 'No email')} · member since ${UI.fmtDate(u.createdAt)}</div></div></div>
         <button class="btn btn-ghost btn-sm" data-act="signOut">Sign out</button></div>
-        <div class="grid g4" style="margin-top:18px">
+        <div style="margin-top:14px">${UI.langCard()}</div>
+        <div class="grid g4 kpi-row" style="margin-top:14px">
           <div class="kpi"><div class="lbl">Loyalty</div><div class="val">${a.stamps}/${ZAD.db.config.rewardAfter}</div><div class="sub"><a href="#/rewards">View stamps</a></div></div>
           <div class="kpi"><div class="lbl">Orders</div><div class="val">${orders.length}</div></div>
           <div class="kpi"><div class="lbl">Active containers</div><div class="val">${active.length}</div><div class="sub">${money(active.reduce((s, x) => s + x.o.depositPer, 0))} deposits held</div></div>
@@ -671,7 +672,6 @@
             </div>
           </div>
         </div>
-        <div style="margin-top:16px">${UI.langCard()}</div>
         <div class="card" style="margin-top:16px"><h3>Order history</h3>
           ${orders.length ? `<div class="table-wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Truck</th><th>Status</th><th class="num">Paid</th><th class="num">Refunded</th></tr></thead><tbody>
           ${orders.map((o) => `<tr><td><a href="#/order/${o.id}" class="mono"><b>${o.code}</b></a></td><td>${fmtDateTime(o.createdAt)}</td><td>${esc(ZAD.truck(o.truckId).name)}</td><td>${pill(o.status)}</td><td class="num">${money(o.total)}</td><td class="num">${money(ZAD.db.refunds.filter((r) => r.orderId === o.id).reduce((s, r) => s + r.amount, 0))}</td></tr>`).join('')}

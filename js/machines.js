@@ -177,12 +177,13 @@
   function k1Prepare(withBox) {
     stopTimer();
     PREP_MS = prepMs();
-    K1.pct = 0; K1.prepAt = Date.now(); gNew();
+    K1.pct = 0; K1.prepAt = Date.now(); if (window.MINIGAMES) MINIGAMES.start();
     go1('prep', { step: 0 });
     let packed = false;
     prepTimer = setInterval(() => UI.safely(() => {
       const pct = Math.min(100, Math.round(((Date.now() - K1.prepAt) / PREP_MS) * 100));
       K1.pct = pct;
+      if (window.MINIGAMES) MINIGAMES.tick();
       const stage = pct >= 85 ? 3 : pct >= 55 ? 2 : pct >= 25 ? 1 : 0;
       if (!packed && pct >= 60) {
         packed = true;
@@ -195,60 +196,9 @@
     }), 120);
   }
   const PREP_C = 2 * Math.PI * 70;
-  /* ---------- "Food Pop": a tiny game on the screen while the meal heats ---------- */
-  const G_ITEMS = ['🍔', '🍕', '🥗', '🍩', '🍉'];
-  const GW = 7; const GH = 5;
-  const gRand = () => Math.floor(Math.random() * G_ITEMS.length);
-  function gNew() { K1.game = { cells: Array.from({ length: GW * GH }, gRand), score: 0, fresh: [], last: 0, combo: '' }; gEnsureMove(); }
-  function gGroup(i) {
-    const g = K1.game; const v = g.cells[i]; const seen = new Set([i]); const st = [i];
-    while (st.length) {
-      const k = st.pop(); const x = k % GW; const y = Math.floor(k / GW);
-      [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].forEach(([a, b]) => {
-        if (a < 0 || b < 0 || a >= GW || b >= GH) return;
-        const j = b * GW + a;
-        if (!seen.has(j) && g.cells[j] === v) { seen.add(j); st.push(j); }
-      });
-    }
-    return [...seen];
-  }
-  function gEnsureMove() {
-    const g = K1.game;
-    for (let i = 0; i < g.cells.length; i++) if (gGroup(i).length > 1) return;
-    g.cells = Array.from({ length: GW * GH }, gRand); gEnsureMove();
-  }
-  function gPop(i) {
-    const g = K1.game; if (!g) return false;
-    const grp = gGroup(i);
-    if (grp.length < 2) return false;
-    grp.forEach((k) => { g.cells[k] = null; });
-    g.fresh = [];
-    for (let x = 0; x < GW; x++) {
-      const col = []; for (let y = GH - 1; y >= 0; y--) { const v = g.cells[y * GW + x]; if (v !== null) col.push(v); }
-      for (let y = GH - 1, n = 0; y >= 0; y--, n++) {
-        const k = y * GW + x;
-        if (n < col.length) g.cells[k] = col[n]; else { g.cells[k] = gRand(); g.fresh.push(k); }
-      }
-    }
-    const pts = grp.length * (grp.length - 1) * 5;
-    g.score += pts; g.last = pts;
-    g.combo = grp.length >= 6 ? (lang === 'ar' ? 'رهيب! 🔥' : 'Amazing! 🔥') : grp.length >= 4 ? (lang === 'ar' ? 'حلو! ✨' : 'Nice! ✨') : '';
-    gEnsureMove();
-    return true;
-  }
-  // for the guided tour: pop the biggest group
-  function gAutoTap() {
-    const g = K1.game; if (!g || K1.screen !== 'prep') return;
-    let best = -1; let size = 1;
-    for (let i = 0; i < g.cells.length; i++) { const n = gGroup(i).length; if (n > size) { size = n; best = i; } }
-    if (best >= 0 && gPop(best)) APP.rerender();
-  }
-  UI.act({ gTap(el) { if (K1.screen !== 'prep') return; if (gPop(Number(el.dataset.i))) APP.rerender(); else { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); } } });
-
   function prepScreen() {
     const pct = K1.pct || 0;
     const msgs = t('prepMsgs');
-    const g = K1.game || (gNew(), K1.game);
     return {
       head: screenHead(t('prepTitle')),
       body: `<div class="prep game-on">
@@ -257,11 +207,7 @@
             <div class="prep-mid"><b class="prep-num">${pct}%</b></div></div>
           <div class="prep-txt"><b>${msgs[K1.step] || msgs[0]}</b><span>${t('prepSub')}</span></div>
         </div>
-        <div class="game">
-          <div class="game-head"><b>🎮 ${t('gameTitle')}</b><span class="game-score">${t('gameScore')}: <b>${g.score}</b>${g.combo ? ` <i class="game-combo">${g.combo}</i>` : ''}</span></div>
-          <div class="game-board" dir="ltr" style="grid-template-columns:repeat(${GW},1fr)">${g.cells.map((v, i) => `<button class="gc c${v} ${g.fresh.includes(i) ? 'fresh' : ''}" data-act="gTap" data-i="${i}" aria-label="${G_ITEMS[v]}">${G_ITEMS[v]}</button>`).join('')}</div>
-          <div class="game-how">${t('gameHow')}</div>
-        </div>
+        ${window.MINIGAMES ? MINIGAMES.render(lang === 'ar') : ''}
       </div>`
     };
   }
@@ -1054,7 +1000,7 @@
 
   /* Hooks used by the Machine + Phone screen (the phone sends scans to these machines) */
   window.KIOSK = {
-    AR_NAMES, gameTap: gAutoTap,
+    AR_NAMES, gameTap: () => window.MINIGAMES && MINIGAMES.auto(),
     showcase: false,
     m1Machine, m2Machine, machinePicker, stationMachine,
     K1, K2, ST, go1, go2, k1Reset, k2Reset, k2Sense, k2Clean, pay: k1DoPay,

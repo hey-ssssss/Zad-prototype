@@ -22,11 +22,11 @@ Open the live link above on a **laptop or desktop** (Chrome, Edge or Safari). Th
 | **Zad Business app** (right phone) | The app for food-truck partners |
 
 ### Option 1: guided tour (recommended, ~3 min)
-Click **▶ Start presentation** at the top. It walks you step by step through ordering, the mini-game while the meal heats, pick-up, returning a container, refunds, SMS stamps and offers, the partner app, advertising and the future drinks machine. Use **Next →** to move on.
+Click **▶ Start presentation** at the top. It walks you step by step through ordering, a mini-game while the meal heats, pick-up, returning a container, refunds, SMS stamps and offers, the partner app, advertising and the future drinks machine. Use **Next →** to move on.
 
 ### Option 2: try it yourself
 1. **Order a meal:** on the station screen tap **Start order** → pick dishes → **Next** → type any 8-digit mobile number (e.g. `55123456`) → pay (card / Apple Pay are simulated). The receipt arrives as an SMS on the customer's phone.
-2. **Play while it heats:** the screen shows the meal's progress (0% → 100%) and a small game: tap 2 or more matching foods next to each other to pop them. Then *"Your order is ready"*, and the meal and a steel cutlery set drop into the pick-up tray.
+2. **Play while it heats:** the screen shows the meal's progress (0% → 100%) and one of **five random mini-games**: Hungry Snake, Colour Flood, Catch the Food, Memory Match or Food Pop. Tap **🎲 Another game** to switch. Then *"Your order is ready"*, and the meal and a steel cutlery set drop into the pick-up tray.
 3. **Pick it up:** click the glowing tray. The station locks new orders until the meal is collected, then says *"Thank you, enjoy your meal!"*
 4. **Return the container:** tap **Return Your Container** (or use the small return unit on the left). The barcode is scanned, the deposit (QAR 4) is refunded, a stamp is added and an SMS says how many stamps you have. With 5 stamps, the 6th packaging is free.
 5. **Business phone:** see stock for every machine, refill a dish when it runs low, view sales, **book an ad** that appears on the station screen, and **text an offer** to Zad customers.
@@ -71,7 +71,8 @@ An internet connection is used only for fonts and the QR-code library; the demo 
 index.html        entry page
 css/styles.css    all styles (station, phones, 360° model)
 js/db.js          simulated backend: orders, stock, containers, refunds, stamps, SMS (saved in localStorage)
-js/machines.js    station screens: ordering, heating + mini-game, pick-up, returns, ads
+js/machines.js    station screens: ordering, heating, pick-up, returns, ads
+js/minigames.js   the five mini-games shown while the meal heats
 js/showcase.js    the main page: station, SMS phone, drinks machine, 360° model, guided tour
 js/customer.js    customer web screens (not used in the main demo: customers use SMS)
 js/partner.js     Zad Business (food-truck partner) app

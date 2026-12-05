@@ -155,7 +155,7 @@
     },
     {
       t: ['Play while your meal heats', 'العب لين تتسخن وجبتك'],
-      d: ['No boring wait: the screen shows how far along the meal is, with a little food-matching game to play. Then the meal and a steel cutlery set drop into the pick-up tray.', 'بدون انتظار ممل: الشاشة توريك وين وصلت وجبتك بالنسبة، ومعاها لعبة صغيرة تطابق فيها الأكل. بعدين تنزل الوجبة وطقم ملاعق ستيل في درج الاستلام.'],
+      d: ['No boring wait: the screen shows how far along the meal is, plus a random mini-game — snake, colour flood, catch the food, memory or food pop. Then the meal and a steel cutlery set drop into the pick-up tray.', 'بدون انتظار ممل: الشاشة توريك وين وصلت وجبتك بالنسبة، ومعاها لعبة عشوائية — الثعبان، عبّي الألوان، التقط الأكل، الذاكرة أو فقّع الأكل. بعدين تنزل الوجبة وطقم ملاعق ستيل في درج الاستلام.'],
       hl: ['screen', 'tray'], zoom: true,
       async run() {
         const K = window.KIOSK;

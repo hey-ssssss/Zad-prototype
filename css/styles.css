@@ -1084,3 +1084,29 @@ body.embed .kpi-row .kpi .sub { font-size: .68rem; }
 .dk { width: 240px; }
 .dk-cap { max-width: 230px; }
 .sms-list { scroll-behavior: auto; }
+
+/* ---------- five mini-games ---------- */
+.game { max-width: 470px; }
+.game-combo:empty { display: none; }
+.game-how .link-btn { font-weight: 800; color: var(--forest); background: none; border: 0; cursor: pointer; font: inherit; font-weight: 800; text-decoration: underline; }
+.mg-pop .game-board { max-width: 360px; margin: 0 auto; width: 100%; }
+.mg-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.mg-cv { width: 320px; height: 200px; border-radius: 14px; box-shadow: inset 0 0 0 2px #DCE5CF, 0 2px 8px rgba(0,0,0,.06); background: #EEF3E6; touch-action: none; }
+.mg-cv.catch { cursor: pointer; }
+.mg-pad { display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); gap: 4px; }
+.mg-pad button, .mg-side { border: 0; border-radius: 12px; background: var(--forest); color: #fff; font-size: 1rem; cursor: pointer; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
+.mg-pad button:active, .mg-side:active { transform: scale(.92); }
+.mg-side { width: 44px; height: 80px; font-size: 1.2rem; }
+.fill-board { display: grid; width: 216px; height: 216px; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+.fill-board i { display: block; transition: background .25s; }
+.fill-pick { display: grid; grid-template-columns: repeat(2, 46px); gap: 8px; align-content: center; }
+.fill-pick span { grid-column: 1 / -1; font-size: .8rem; text-align: center; }
+.fill-pick button { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.18); cursor: pointer; }
+.fill-pick button.on { outline: 3px solid var(--forest); outline-offset: 1px; }
+.fill-pick button:active { transform: scale(.9); }
+.mem-board { display: grid; grid-template-columns: repeat(6, 62px); gap: 8px; justify-content: center; }
+.mem { height: 76px; border-radius: 12px; border: 0; cursor: pointer; font-size: 1.9rem; background: var(--forest); color: #fff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); transition: transform .2s, background .2s; }
+.mem span { font-weight: 900; font-size: 1.2rem; opacity: .45; }
+.mem.up { background: #fff; box-shadow: 0 0 0 2px #DCE5CF; transform: rotateY(360deg); }
+.mem.got { background: #EAF5DC; box-shadow: 0 0 0 2px #B8D98F; }
+.mg-pop .game-board { max-width: 320px; }

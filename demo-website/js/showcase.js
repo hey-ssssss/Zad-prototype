@@ -143,7 +143,7 @@
     },
     {
       t: ['Pay QAR 30 by card', 'ادفع ٣٠ ريال بالبطاقة'],
-      d: ['Card or Apple Pay — no cash. The QAR 5 refund later goes back to this same card, and the receipt arrives by SMS. (Simulated — no real money.)', 'بطاقة أو Apple Pay — بدون كاش. والـ٥ ريال ترجع لاحقًا على نفس البطاقة، والفاتورة توصلك برسالة. (محاكاة — بدون دفع حقيقي)'],
+      d: ['Card, Apple Pay or cash. Pay by card and the QAR 5 refund goes back to the card; pay cash and you get QAR 5 cash back. The receipt arrives by SMS. (Simulated — no real money.)', 'بطاقة أو Apple Pay أو كاش. إذا دفعت بالبطاقة ترجع لك الـ٥ ريال على البطاقة، وإذا دفعت كاش تاخذها كاش. والفاتورة توصلك برسالة. (محاكاة — بدون دفع حقيقي)'],
       hl: ['screen', 'pay', 'phone'], zoom: true,
       async run() {
         const K = window.KIOSK;
@@ -691,7 +691,7 @@
 
   /* ---------- "tap here" finger: shows visitors the next thing to press on the station ---------- */
   const HINT = { off: false, el: null, key: '' };
-  try { HINT.off = localStorage.getItem('zad_hints') === 'off'; } catch (e) { /* ignore */ }
+  try { HINT.off = localStorage.getItem('zad_hints') === 'off' || /[?&]nohints/.test(location.search); } catch (e) { /* ignore */ }
   const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight; };
   function hintTarget() {
     const ar = isAr();

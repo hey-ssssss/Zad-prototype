@@ -27,7 +27,7 @@
       whatLike: 'What would you like?', swipe: 'Swipe ← → for more food', by: 'by', addItem: 'Add', cartEmpty: 'Tap a dish to add it',
       stampsTitle: 'Collect your stamps', noPhone: 'Type your mobile number — your stamps are saved on it, and we text you your receipt and stamps by SMS. No app needed.',
       orScan: 'Or scan your Zad app at the scanner', skip: 'Skip — pay as guest', yourCard: 'Your stamp card', newAcct: 'Welcome! Your stamp card is now on this number — updates come to you by SMS (simulated).',
-      payCard: 'Tap card / phone', applePay: 'Apple Pay', refundTo: 'Your deposit refund goes back to this card', savedAcct: 'and the card is saved to your Zad account',
+      payCard: 'Tap card / phone', applePay: 'Apple Pay', payCash: 'Pay cash', cashIn: 'Insert your cash in the cash slot…', refundBoth: 'Paid by card? Your QAR 5 goes back to the card. Paid cash? You get QAR 5 cash back.', refundTo: 'Your deposit refund goes back to this card', savedAcct: 'and the card is saved to your Zad account',
       help: 'Need help? 24/7 hotline', hq: 'Online · monitored by Zad HQ', advertise: 'Advertise here', adTap: 'Tap to book this screen',
       adTitle: 'Advertise on Zad screens', adSub: 'Your ad on this screen, seen by every customer who orders or returns a container.',
       adBiz: 'Business name', adMsg: 'Short ad message', adPhone: 'Contact number', adPlan: 'How long?', adPreview: 'Your ad preview', adLive: 'Your ad is live!',
@@ -53,7 +53,7 @@
       whatLike: 'شو تبي تاكل؟', swipe: 'اسحب ← → لأكل أكثر', by: 'من', addItem: 'أضف', cartEmpty: 'اضغط على الطبق لإضافته',
       stampsTitle: 'اجمع أختامك', noPhone: 'اكتب رقم جوالك — الأختام تنحفظ على رقمك، ونرسل لك الفاتورة والأختام برسالة SMS. بدون أي تطبيق.',
       orScan: 'أو امسح تطبيق زاد عند الماسح', skip: 'تخطَّ — ادفع كزائر', yourCard: 'بطاقة أختامك', newAcct: 'أهلًا! بطاقة أختامك صارت على هالرقم — والتحديثات توصلك برسالة SMS (محاكاة).',
-      payCard: 'المس البطاقة / الهاتف', applePay: 'Apple Pay', refundTo: 'يرجع لك التأمين على نفس هذه البطاقة', savedAcct: 'وتنحفظ البطاقة في حسابك في زاد',
+      payCard: 'المس البطاقة / الهاتف', applePay: 'Apple Pay', payCash: 'ادفع كاش', cashIn: 'حط الكاش في فتحة النقود…', refundBoth: 'دفعت بالبطاقة؟ ترجع لك ٥ ريال على البطاقة. دفعت كاش؟ تاخذ ٥ ريال كاش.', refundTo: 'يرجع لك التأمين على نفس هذه البطاقة', savedAcct: 'وتنحفظ البطاقة في حسابك في زاد',
       help: 'تحتاج مساعدة؟ الخط الساخن ٢٤/٧', hq: 'متصل · تحت مراقبة مركز زاد', advertise: 'أعلن هنا', adTap: 'اضغط لحجز هذه الشاشة',
       adTitle: 'أعلن على شاشات زاد', adSub: 'إعلانك على هذه الشاشة، يشوفه كل زبون يطلب أو يرجّع عبوة.',
       adBiz: 'اسم النشاط', adMsg: 'نص الإعلان (قصير)', adPhone: 'رقم التواصل', adPlan: 'المدة', adPreview: 'معاينة إعلانك', adLive: 'إعلانك صار شغّال!',
@@ -235,7 +235,7 @@
         const orders = [];
         try { k1Groups().forEach((g) => orders.push(ZAD.placeOrder({ userId: K1.linkedUserId, truckId: g.truckId, items: g.items, reusable: K1.reusable, channel: 'kiosk', method }))); }
         catch (e) { return go1('error', { error: e.message }); }
-        if (K1.linkedUserId) ZAD.setCardOnFile(K1.linkedUserId, method === 'apple_pay' ? 'Apple Pay' : `Visa •• ${String(1000 + Math.floor(Math.random() * 9000))}`);
+        if (K1.linkedUserId && method !== 'cash') ZAD.setCardOnFile(K1.linkedUserId, method === 'apple_pay' ? 'Apple Pay' : `Visa •• ${String(1000 + Math.floor(Math.random() * 9000))}`);
         K1.orderIds = orders.map((o) => o.id);
         const withBox = orders.filter((o) => o.containerCount);
         K1.orderId = (withBox[0] || orders[0]).id;
@@ -422,11 +422,12 @@
           <div class="summary-line total"><span>${t('total')}</span><span>${money(q.total)}</span></div>
         </div>
         ${u ? `<div class="notice ok">${icon.check}<span>${esc(u.name.replace(/\s*\(.*\)$/, ''))} · ${ZAD.loyalty(u.id).stamps}/${ZAD.db.config.rewardAfter} ${ar ? 'أختام' : 'stamps'}${q.free ? ' · 🎁' : ''}</span></div>` : ''}
-        <div class="grid g2">
+        <div class="grid g3" style="gap:10px">
           <button class="btn btn-primary btn-xl" data-act="k1Pay" data-m="card">${icon.nfc} ${t('payCard')}</button>
           <button class="btn btn-dark btn-xl" data-act="k1Pay" data-m="apple_pay"> ${t('applePay')}</button>
+          <button class="btn btn-lime btn-xl" data-act="k1Pay" data-m="cash">💵 ${t('payCash')}</button>
         </div>
-        <p class="tiny muted center" style="margin:0">${q.containers ? `${t('refundTo')}${u ? ' ' + t('savedAcct') : ''}. ` : ''}${simTag('Simulated payment')}</p>`,
+        <p class="tiny muted center" style="margin:0">${q.containers ? `${t('refundBoth')} ` : ''}${simTag('Simulated payment')}</p>`,
       foot: `<button class="btn btn-ghost" data-act="k1PayStep" data-s="${u ? 'stamps' : 'phone'}">${icon.arrowL} ${t('back')}</button>`
     };
   }
@@ -784,7 +785,7 @@
           body: `<div class="center stack" style="margin:auto;max-width:480px">
             <div class="success-burst ${r.isReward ? 'gold' : ''}">${r.isReward ? icon.gift : icon.check}</div>
             ${r.isReward ? `<h2>Congratulations! ${money(r.refund.amount)} refunded.</h2><p>${t('freeNext')}</p>` : `<h2>Return successful! ${money(r.refund.amount)} refunded.</h2>`}
-            <p class="small muted">Sent to the original payment method (${UI.methodLabel(r.refund.method)}) ${simTag('Simulated refund')}</p>
+            <p class="small muted">${r.refund.method === 'cash' ? (lang === 'ar' ? `💵 خذ ${money(r.refund.amount)} كاش من درج النقود تحت` : `💵 Take your ${money(r.refund.amount)} cash from the coin tray below`) : `Sent to the original payment method (${UI.methodLabel(r.refund.method)})`} ${simTag('Simulated refund')}</p>
             ${r.account ? `<div style="display:flex;justify-content:center">${stamps(r.account.stamps, { labels: false })}</div><div class="small">${r.isReward ? 'Your card has reset — start collecting again!' : `${r.account.stamps}/${cfg.rewardAfter} stamps`}</div>` : ''}
           </div>`,
           foot: `<button class="btn btn-ghost" data-act="k2SkipClean">${t('done')}</button><span class="spacer"></span><button class="btn btn-primary btn-lg" data-act="k2StartClean">${icon.drop} ${t('cleaning')}</button>`
@@ -984,7 +985,7 @@
           <div class="bezel st-screen"><div class="screen" dir="${dir()}">${sc.head}<div class="scr-body">${sc.body}</div>${sc.foot ? `<div class="scr-foot">${sc.foot}</div>` : ''}</div></div>
           <div class="st-side">
             <div class="st-scan module"><div class="scanner ${scanning ? '' : 'idle'}" data-act="k1LinkPhone" title="Scan your phone"><i></i></div><span class="mod-lbl">${ar ? 'امسح QR' : 'Scan QR'}</span></div>
-            <div class="st-pay module ${paying ? 'live' : ''}"><div class="tap" data-act="k1Pay" data-m="card" title="Tap card">${icon.nfc}</div><span class="mod-lbl">${ar ? 'بطاقة · Apple Pay' : 'Card · Apple Pay'}</span></div>
+            <div class="st-pay module ${paying ? 'live' : ''}"><div class="tap" data-act="k1Pay" data-m="card" title="Tap card">${icon.nfc}</div><span class="mod-lbl">${ar ? 'بطاقة · Apple Pay · كاش' : 'Card · Apple Pay · Cash'}</span></div>
             ${stockWindow()}
           </div>
         </div>

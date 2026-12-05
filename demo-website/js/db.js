@@ -504,8 +504,9 @@
       log('return', `${c.id} returned at ${m.short} · ${money(amount)} refunded${kind === 'reward' ? ' (deposit + QAR 5 off the 6th meal)' : ''}${o.userId ? '' : ' · guest'}`, { orderId: o.id });
       if (acct) {
         const max = db.config.rewardAfter; const ar$ = money(amount).replace('QAR', 'ر.ق');
-        if (kind === 'reward') smsTo(o.userId, `Zad: 🎁 your 6th meal is QAR 5 off — ${money(amount)} back to your card (QAR 5 deposit + QAR 5 off). Your stamp card starts again.`, `زاد: 🎁 وجبتك السادسة عليها خصم ٥ ريال — رجع لك ${ar$} على بطاقتك (٥ ريال التأمين + ٥ ريال خصم). وبطاقة الأختام بدأت من جديد.`, 'reward');
-        else smsTo(o.userId, `Zad: thanks for returning your container 🌿 ${money(amount)} back to your card. Stamps ${acct.stamps}/${max} ${starsOf(acct.stamps, max)}${acct.stamps >= max ? ' — your 6th meal is QAR 5 off!' : ''}`, `زاد: شكرًا لإرجاع العبوة 🌿 رجع لك ${ar$} على بطاقتك. أختامك ${acct.stamps}/${max} ${starsOf(acct.stamps, max)}${acct.stamps >= max ? ' — وجبتك السادسة عليها خصم ٥ ريال!' : ''}`, 'stamp');
+        const cash = o.paymentMethod === 'cash'; const to = cash ? 'in cash' : 'to your card'; const toAr = cash ? 'كاش' : 'على بطاقتك';
+        if (kind === 'reward') smsTo(o.userId, `Zad: 🎁 your 6th meal is QAR 5 off — ${money(amount)} back ${to} (QAR 5 deposit + QAR 5 off). Your stamp card starts again.`, `زاد: 🎁 وجبتك السادسة عليها خصم ٥ ريال — رجع لك ${ar$} ${toAr} (٥ ريال التأمين + ٥ ريال خصم). وبطاقة الأختام بدأت من جديد.`, 'reward');
+        else smsTo(o.userId, `Zad: thanks for returning your container 🌿 ${money(amount)} back ${to}. Stamps ${acct.stamps}/${max} ${starsOf(acct.stamps, max)}${acct.stamps >= max ? ' — your 6th meal is QAR 5 off!' : ''}`, `زاد: شكرًا لإرجاع العبوة 🌿 رجع لك ${ar$} ${toAr}. أختامك ${acct.stamps}/${max} ${starsOf(acct.stamps, max)}${acct.stamps >= max ? ' — وجبتك السادسة عليها خصم ٥ ريال!' : ''}`, 'stamp');
       }
       return { refund: clone(r), isReward: kind === 'reward', stampsBefore, account: acct ? clone(acct) : null, orderCode: o.code, containerId: c.id };
     });

@@ -83,9 +83,7 @@
         P.phoneNo = '55' + String(Math.floor(100000 + Math.random() * 899999));
         const u = ZAD.createUser({ name: isAr() ? 'ليلى (عرض)' : 'Layla (demo)', phone: P.phoneNo });
         P.uid = u.id;
-        ZAD.signIn(u.id);
-        phone({ zad: 'nav', hash: '#/wallet' });
-        APP.rerender();
+        APP.rerender(); renderSms();
         await sleep(600);
       }
     },
@@ -127,15 +125,14 @@
       }
     },
     {
-      t: ['No phone? Type your number', 'ما معك جوال؟ اكتب رقمك'],
-      d: ['Paying by card without the app? Type your mobile number and the stamps still go to your Zad account.', 'تدفع بالبطاقة وما معك التطبيق؟ اكتب رقم جوالك والأختام تنحسب لحسابك في زاد.'],
-      hl: ['screen'], zoom: true,
+      t: ['Type your mobile number', 'اكتب رقم جوالك'],
+      d: ['No app to download: the stamps are saved on your mobile number, and Zad texts you your receipt and stamps by SMS.', 'بدون تطبيق: الأختام تنحفظ على رقم جوالك، وزاد يرسل لك الفاتورة والأختام برسالة SMS.'],
+      hl: ['screen', 'phone'], zoom: true,
       async run() {
         await sleep(600);
         await typeNumber(P.phoneNo);
         await sleep(700);
         window.KIOSK.phoneGo();
-        phone({ zad: 'push', title: isAr() ? 'تم ربط رقمك بمحطة زاد' : 'Your number was linked at a Zad station', body: isAr() ? 'الأختام تنحسب لحسابك' : 'Stamps will be added to your account', hl: 1 });
       }
     },
     {
@@ -146,8 +143,8 @@
     },
     {
       t: ['Pay QAR 30 by card', 'ادفع ٣٠ ريال بالبطاقة'],
-      d: ['Card or Apple Pay — no cash. The QAR 4 refund later goes back to this same card. (Simulated — no real money.)', 'بطاقة أو Apple Pay — بدون كاش. والـ٤ ريال ترجع لاحقًا على نفس البطاقة. (محاكاة — بدون دفع حقيقي)'],
-      hl: ['screen', 'pay'], zoom: true,
+      d: ['Card or Apple Pay — no cash. The QAR 4 refund later goes back to this same card, and the receipt arrives by SMS. (Simulated — no real money.)', 'بطاقة أو Apple Pay — بدون كاش. والـ٤ ريال ترجع لاحقًا على نفس البطاقة، والفاتورة توصلك برسالة. (محاكاة — بدون دفع حقيقي)'],
+      hl: ['screen', 'pay', 'phone'], zoom: true,
       async run() {
         const K = window.KIOSK;
         await sleep(1300);
@@ -157,15 +154,16 @@
       }
     },
     {
-      t: ['Your meal is heated and comes out', 'وجبتك تتسخن وتطلع لك'],
-      d: ['The screen shows how far along your meal is — picked, heated, packed in a clean steel container — then it drops into the pick-up tray and your phone says it is ready.', 'الشاشة توريك وين وصل طلبك بالنسبة — نختاره، نسخّنه، نعبيه في عبوة ستيل نظيفة — بعدين ينزل في درج الاستلام وجوالك يقول لك إنه جاهز.'],
-      hl: ['tray', 'phone'], zoom: false,
+      t: ['Play while your meal heats', 'العب لين تتسخن وجبتك'],
+      d: ['No boring wait: the screen shows how far along the meal is, with a little food-matching game to play. Then the meal and a steel cutlery set drop into the pick-up tray.', 'بدون انتظار ممل: الشاشة توريك وين وصلت وجبتك بالنسبة، ومعاها لعبة صغيرة تطابق فيها الأكل. بعدين تنزل الوجبة وطقم ملاعق ستيل في درج الاستلام.'],
+      hl: ['screen', 'tray'], zoom: true,
       async run() {
         const K = window.KIOSK;
-        await waitFor(() => K.K1.screen === 'done' || K.K1.screen === 'error', 25000);
+        const tapper = setInterval(() => { if (K.K1.screen === 'prep') K.gameTap(); }, 1300);
+        await waitFor(() => K.K1.screen === 'done' || K.K1.screen === 'error', 40000);
+        clearInterval(tapper);
         const o = ZAD.order(P.orderId);
         P.cid = o ? o.containerIds[0] : null;
-        phone({ zad: 'nav', hash: '#/wallet' });
         await sleep(600);
       }
     },
@@ -200,7 +198,7 @@
     },
     {
       t: ['QAR 4 back + stamp 1', '٤ ريال ترجع + الختم الأول'],
-      d: ['The deposit goes straight back to the card on your account — and your phone gets its first stamp.', 'التأمين يرجع على البطاقة اللي في حسابك فورًا — وجوالك ياخذ أول ختم.'],
+      d: ['The deposit goes straight back to the card — and an SMS tells you: stamp 1 of 5.', 'التأمين يرجع على البطاقة فورًا — وتوصلك رسالة: الختم ١ من ٥.'],
       hl: ['phone'], zoom: false,
       async run() { await sleep(400); }
     },
@@ -223,7 +221,6 @@
       async run() {
         window.KIOSK.resetStation();
         APP.rerender();
-        phone({ zad: 'nav', hash: '#/wallet' });
         for (let k = 0; k < 5; k++) {
           await sleep(1300);
           if (ZAD.loyalty(P.uid).stamps >= ZAD.db.config.rewardAfter) break;
@@ -248,6 +245,16 @@
         await sleep(1100);
         K.k2Sense();
         await waitFor(() => K.K2.screen === 'refund' || K.K2.screen === 'fail');
+      }
+    },
+    {
+      t: ['Offers by SMS', 'العروض برسالة SMS'],
+      d: ['Because every customer is a mobile number, Zad and its partners can text them news — like a new restaurant joining Zad.', 'لأن كل زبون عندنا رقم جوال، زاد وشركاؤه يقدرون يرسلون لهم الجديد برسالة — مثل مطعم جديد انضم لزاد.'],
+      hl: ['phone'], zoom: false,
+      async run() {
+        await sleep(900);
+        ZAD.sendPromo('Zad: new on Zad 🎉 Sweet Dallah just joined — kunafa tiramisu 20% off this week at the Katara station.', 'زاد: جديد في زاد 🎉 انضم لنا Sweet Dallah — كنافة تيراميسو بخصم ٢٠٪ هالأسبوع في محطة كتارا.');
+        await sleep(1500);
       }
     },
     {
@@ -276,6 +283,12 @@
       async run() { window.KIOSK.resetStation(); APP.rerender(); await sleep(600); }
     },
     {
+      t: ['Next: Zad Drinks (future idea)', 'الجاي: زاد للمشروبات (فكرة مستقبلية)'],
+      d: ['The same loop for drinks: karak, hibiscus and cold drinks served in stainless-steel cups, returned to the machine, washed and used again.', 'نفس الفكرة للمشروبات: كرك وكركديه ومشروبات باردة في أكواب ستانلس ستيل، ترجّعها للمكينة، تنغسل وتنستخدم من جديد.'],
+      hl: ['drinks'], zoom: false,
+      async run() { await sleep(600); }
+    },
+    {
       t: ['Good food. Less waste.', 'أكل طيب. نفايات أقل.'],
       d: ['The stamp card starts again and the loop goes on. Zad — reusable packaging as a service.', 'بطاقة الأختام تبدأ من جديد والدورة تستمر. زاد — التغليف القابل لإعادة الاستخدام كخدمة.'],
       hl: ['slogan', 'phone'], zoom: false,
@@ -293,6 +306,8 @@
     const sc = document.querySelector('.showcase');
     if (sc) sc.classList.toggle('presenting', P.on);
     const hl = P.on && P.i >= 0 ? STEPS[P.i].hl : [];
+    const dk = document.querySelector('.drinks-col');
+    if (dk) dk.classList.toggle('hl', hl.includes('drinks'));
     const pc = document.querySelector('.phone-col.cust');
     if (pc) pc.classList.toggle('hl', hl.includes('phone'));
     const pb = document.querySelector('.phone-col.biz');
@@ -319,7 +334,7 @@
   }
 
   UI.act({
-    presStart() { phoneBigClose(); openApp('customer', '#/wallet'); openApp('biz', '#/biz'); try { ZAD.restockTruck('T-DUNE', 'M1-KAT'); } catch (e) { /* ignore */ } P.on = true; P.run++; P.busy = false; P.i = -1; runStep(0); },
+    presStart() { phoneBigClose(); openApp('biz', '#/biz'); try { ZAD.restockTruck('T-DUNE', 'M1-KAT'); } catch (e) { /* ignore */ } P.on = true; P.run++; P.busy = false; P.i = -1; runStep(0); },
     presNext() { if (!P.busy) runStep(P.i + 1); },
     presAuto() { P.auto = !P.auto; APP.rerender(); if (P.auto && !P.busy && P.i < STEPS.length - 1) runStep(P.i + 1); },
     presRestart() { window.KIOSK.stop(); V.spin = false; Z.on = false; P.run++; P.busy = false; P.auto = false; P.i = -1; runStep(0); },
@@ -331,7 +346,7 @@
     if (!P.on) {
       return `<div class="pres pres-start" ${ar ? 'dir="rtl"' : ''}>
         <button class="btn btn-lime btn-lg" data-act="presStart">▶ ${ar ? 'ابدأ العرض' : 'Start presentation'}</button>
-        <span class="small">${ar ? 'يعرض الطلب والإرجاع والأختام خطوة بخطوة — أو جرّب المحطة والهاتف بنفسك.' : 'Walks through ordering, returning and stamps step by step — or just try the station and the phone yourself.'}</span>
+        <span class="small">${ar ? 'يعرض الطلب والإرجاع والأختام خطوة بخطوة — أو جرّب المحطة والهاتف بنفسك.' : 'Walks through ordering, the game, returning and SMS stamps step by step — or just try the station yourself.'}</span>
       </div>`;
     }
     const s = STEPS[Math.max(0, P.i)];
@@ -408,6 +423,18 @@
   // enlarge one phone on its own: a big copy of the same app opens on top, on the same page (shared live data)
   function phoneBig(which) {
     phoneBigClose();
+    if (which === 'sms') {
+      const el = document.createElement('div');
+      el.className = 'phone-big'; el.dataset.which = 'sms';
+      el.innerHTML = `<div class="pb-inner"><div class="pb-label">${isAr() ? 'جوال الزبون · رسائل SMS' : "Customer's phone · SMS"}</div>
+        <div class="phone-device"><div class="notch"></div><div class="phone-screen"><div class="sms-app" id="sms-big">${smsInner()}</div></div></div>
+        <button class="btn btn-primary" data-act="phoneBigClose">✕ ${isAr() ? 'رجوع للمكينة' : 'Back to the machine'}</button></div>`;
+      el.addEventListener('click', (e) => { if (e.target === el) phoneBigClose(); });
+      document.body.appendChild(el);
+      const fit = () => { const s = Math.min(1.35, (window.innerHeight - 110) / 662); el.querySelector('.phone-device').style.zoom = String(Math.floor(s * 100) / 100); };
+      fit(); el._fit = fit; window.addEventListener('resize', fit);
+      return;
+    }
     const small = document.getElementById(which === 'biz' ? 'biz-frame' : 'phone-frame');
     let hash = '';
     try { hash = small.contentWindow.location.hash; } catch (e) { /* ignore */ }
@@ -429,11 +456,80 @@
     // carry the page the user reached back to the small phone
     const big = el.querySelector('iframe');
     let hash = '';
-    try { hash = big.contentWindow.location.hash; } catch (e) { /* ignore */ }
+    try { hash = big ? big.contentWindow.location.hash : ''; } catch (e) { /* ignore */ }
     window.removeEventListener('resize', el._fit);
     el.remove();
-    if (hash) (el.dataset.which === 'biz' ? bizPhone : phone)({ zad: 'nav', hash });
+    if (hash && el.dataset.which !== 'sms') (el.dataset.which === 'biz' ? bizPhone : phone)({ zad: 'nav', hash });
   }
+
+  /* ---------- the customer's phone: no app, just text messages from Zad ---------- */
+  const fmtNo = (p) => `+974 ${String(p).slice(0, 4)} ${String(p).slice(4)}`;
+  function smsThread() {
+    const all = ZAD.db.sms || [];
+    let ph = P.on && P.phoneNo ? P.phoneNo : '';
+    if (!ph) { const own = all.filter((m) => m.kind !== 'promo'); ph = (own[own.length - 1] || all[all.length - 1] || {}).phone || ''; }
+    return { ph, msgs: ph ? all.filter((m) => m.phone === ph).slice(-9) : [] };
+  }
+  function smsInner() {
+    const ar = isAr();
+    const { ph, msgs } = smsThread();
+    const fmtT = (ts) => new Date(ts).toLocaleTimeString(ar ? 'ar-QA' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+    return `<div class="sms-status"><b>9:41</b><span>●●● 5G ▮</span></div>
+      <div class="sms-head"><span class="sms-av">${UI.leafMark(20, '#fff')}</span><div><b>ZAD</b><span>${ar ? 'رسالة نصية' : 'Text message'}</span></div></div>
+      <div class="sms-list" ${ar ? 'dir="rtl"' : ''}>
+        ${ph ? `<div class="sms-to">${ar ? 'إلى' : 'To'} <span dir="ltr">${fmtNo(ph)}</span></div>` : ''}
+        ${msgs.length ? msgs.map((m, i) => `<div class="sms-msg k-${m.kind} ${i === msgs.length - 1 ? 'new' : ''}"><div>${esc(ar ? m.ar : m.en)}</div><span>${fmtT(m.at)}</span></div>`).join('')
+          : `<div class="sms-empty">📱<b>${ar ? 'بدون تطبيق' : 'No app needed'}</b>${ar ? 'اكتب رقم جوالك في المحطة — الفاتورة والأختام والعروض توصلك هنا برسالة SMS.' : 'Type your mobile number at the station — your receipt, stamps and offers arrive here by SMS.'}</div>`}
+      </div>
+      <div class="sms-input"><span>${ar ? 'رسالة نصية' : 'Text message'}</span><i>↑</i></div>`;
+  }
+  let smsSig = '';
+  function renderSms(force) {
+    const all = ZAD.db.sms || [];
+    const sig = `${all.length}|${all.length ? all[all.length - 1].id : ''}|${P.on ? P.phoneNo : ''}`;
+    if (!force && sig === smsSig) return;
+    smsSig = sig;
+    ['sms-screen', 'sms-big'].forEach((id) => {
+      const el = document.getElementById(id); if (!el) return;
+      el.innerHTML = smsInner();
+      const l = el.querySelector('.sms-list'); if (l) l.scrollTop = l.scrollHeight;
+    });
+  }
+  ZAD.on(() => setTimeout(() => { if (/^#\/showcase/.test(location.hash)) renderSms(); }, 40));
+
+  /* ---------- future idea: Zad Drinks, steel cups for karak, hibiscus and cold drinks ---------- */
+  function steelCup(w) {
+    const h = Math.round(w * 1.3);
+    return `<svg width="${w}" height="${h}" viewBox="0 0 40 52" aria-hidden="true"><defs><linearGradient id="cupg" x1="0" x2="1"><stop offset="0" stop-color="#8E979A"/><stop offset=".45" stop-color="#F3F6F7"/><stop offset="1" stop-color="#7F888B"/></linearGradient></defs>
+      <rect x="6" y="3" width="28" height="7" rx="3" fill="#2E3A2B"/><path d="M7 10h26l-3 38a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="url(#cupg)" stroke="#6E777A" stroke-width=".8"/>
+      <rect x="9" y="24" width="22" height="8" fill="#3D5A33"/><text x="20" y="30.5" font-size="5.5" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700">ZAD</text></svg>`;
+  }
+  function drinksMachine() {
+    const ar = isAr();
+    const drinks = [['☕', ar ? 'كرك' : 'Karak', ar ? 'حار' : 'Hot', '#C98A3A'], ['🌺', ar ? 'كركديه' : 'Hibiscus', ar ? 'بارد' : 'Cold', '#B23A5A'], ['🍋', ar ? 'ليمون نعناع' : 'Lemon mint', ar ? 'بارد' : 'Cold', '#7FA03A'], ['🫖', ar ? 'شاي حليب' : 'Milk tea', ar ? 'حار' : 'Hot', '#9A6B3A']];
+    return `<div class="drinks-col">
+      <div class="phone-label future">✨ ${ar ? 'فكرة مستقبلية' : 'Future idea'}</div>
+      <div class="dk" data-act="drinksInfo" title="${ar ? 'زاد للمشروبات' : 'Zad Drinks'}">
+        <div class="dk-ribbon">${ar ? 'قريبًا' : 'Coming soon'}</div>
+        <div class="dk-head">${UI.logo({ size: 22 })}<b>${ar ? 'مشروبات' : 'Drinks'}</b></div>
+        <div class="dk-screen">${drinks.map(([e, n, k, c]) => `<div class="dk-drink"><span class="dk-ic" style="background:${c}">${e}</span><b>${n}</b><i>${k}</i></div>`).join('')}</div>
+        <div class="dk-window"><span>${ar ? 'أكواب ستيل نظيفة' : 'Clean steel cups'}</span><div class="dk-cups">${Array.from({ length: 5 }, () => steelCup(22)).join('')}</div></div>
+        <div class="dk-outlet"><div class="dk-pour"></div>${steelCup(34)}<span>${ar ? 'استلم مشروبك' : 'Collect your drink'}</span></div>
+        <div class="dk-return"><div class="dk-slot"></div><span>♻ ${ar ? 'رجّع الكوب' : 'Return cup'} · <b>${ar ? '٢ ر.ق ترجع' : 'QAR 2 back'}</b></span></div>
+      </div>
+      <div class="dk-cap">${ar ? 'أكواب ستانلس ستيل بدل الكاسات البلاستيك والورق' : 'Stainless-steel cups instead of plastic & paper cups'}</div>
+    </div>`;
+  }
+  UI.act({
+    drinksInfo() {
+      const ar = isAr();
+      UI.modal(`<div class="stack" ${ar ? 'dir="rtl"' : ''} style="gap:10px;max-width:420px">
+        <div class="row" style="gap:10px">${steelCup(40)}<div><h3 style="margin:0">${ar ? 'زاد للمشروبات — فكرة مستقبلية' : 'Zad Drinks — a future idea'}</h3><span class="small muted">${ar ? 'مو جزء من النموذج الحالي' : 'Not part of the current prototype'}</span></div></div>
+        <p style="margin:0">${ar ? 'مكينة ثانية بنفس فكرة زاد، بس للمشروبات: كرك، كركديه، شاي حليب ومشروبات باردة. كل مشروب يطلع في كوب ستانلس ستيل بدل الكاسة البلاستيك أو الورق.' : 'A second machine with the same Zad loop, for drinks: karak, hibiscus, milk tea and cold drinks. Every drink comes in a stainless-steel cup instead of a plastic or paper cup.'}</p>
+        <ol style="margin:0;padding-inline-start:20px">${(ar ? ['اطلب مشروبك واكتب رقم جوالك', 'يطلع في كوب ستيل نظيف', 'رجّع الكوب لنفس المكينة وتسترد التأمين وتاخذ ختم', 'الكوب ينغسل ويتعقم داخل المكينة'] : ['Order your drink and type your mobile number', 'It comes out in a clean steel cup', 'Return the cup to the machine — deposit back + a stamp', 'The cup is washed and sanitised inside']).map((x) => `<li>${x}</li>`).join('')}</ol>
+        <button class="btn btn-primary" data-act="closeModal">${ar ? 'تمام' : 'OK'}</button></div>`);
+    }
+  });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') phoneBigClose(); });
   UI.act({ phoneBig(el) { phoneBig(el.dataset.which); }, phoneBigClose() { phoneBigClose(); } });
   window.SHOWCASE = { zoom: zoomTo, openApp, get presenting() { return P.on; } };
@@ -479,7 +575,7 @@
     const right = `<div class="m-poster"><div class="m-vlogo">${UI.logo({ size: 34 })}</div>
       <div class="m-adpanel"><span class="ad-badge">${ar ? 'إعلان' : 'AD'}</span><b>${esc(ar && ad.businessAr ? ad.businessAr : ad.business)}</b><span>${esc(ar && ad.messageAr ? ad.messageAr : ad.message)}</span></div>
       <div class="m-slogan">${ar ? 'رجعة صغيرة… أثر كبير' : 'Small return. Big impact.'}</div>
-      <div class="m-qr">${UI.qr('https://zad.qa/app', { size: 64 })}<span>${ar ? 'حمّل تطبيق زاد' : 'Get the Zad app'}</span></div>
+      <div class="m-qr">${UI.qr('https://zad.qa/app', { size: 64 })}<span>${ar ? 'امسح للقائمة والعروض' : 'Scan for menu & offers'}</span></div>
       <div class="st-help">☎ ${ar ? 'الخط الساخن' : 'Hotline'} 800 9232</div></div>`;
     const back = `<div class="m-back"><div class="m-door"><div class="m-handle"></div><b>${ar ? 'باب الصيانة' : 'Service door'}</b><span>${ar ? 'تعبئة العبوات النظيفة' : 'Clean container loading'}</span></div>
       <div class="m-vents"></div>
@@ -569,17 +665,18 @@
     iface: 'kiosk', title: 'Machine + Phone',
     partialId: 'sc-machine',
     partial: machinePart,
-    after() { fitToScreen(); setTimeout(fitToScreen, 400); },
+    after() { renderSms(true); fitToScreen(); setTimeout(fitToScreen, 400); },
     enter() { window.KIOSK.showcase = true; window.KIOSK.resetStation(); Z.on = false; V.mode = 'machine'; V.spin = false; },
     leave() { window.KIOSK.showcase = false; window.KIOSK.stop(); P.run++; P.on = false; P.auto = false; P.busy = false; V.spin = false; },
     render() {
       return `<div class="showcase-page">${SCENE}<div class="wrap-wide showcase ${P.on ? 'presenting' : ''}">
         <div id="sc-machine" class="${hlClasses()}">${machinePart()}</div>
         <div class="phones">
+          ${drinksMachine()}
           <div class="phone-col cust ${P.on && P.i >= 0 && STEPS[P.i].hl.includes('phone') ? 'hl' : ''}">
-            <div class="phone-label">${icon.user} ${isAr() ? 'تطبيق الزباين' : 'Customer app'}</div>
-            <div class="phone-device"><div class="notch"></div><div class="phone-screen"><iframe id="phone-frame" src="${appSrc('customer')}" title="Zad customer app on a phone"></iframe></div></div>
-            <button class="btn btn-sm phone-zoom" data-act="phoneBig" data-which="cust">🔍 ${isAr() ? 'كبّر الجوال' : 'Enlarge phone'}</button>
+            <div class="phone-label">${icon.user} ${isAr() ? 'جوال الزبون · SMS بدون تطبيق' : "Customer's phone · SMS, no app"}</div>
+            <div class="phone-device"><div class="notch"></div><div class="phone-screen"><div class="sms-app" id="sms-screen">${smsInner()}</div></div></div>
+            <button class="btn btn-sm phone-zoom" data-act="phoneBig" data-which="sms">🔍 ${isAr() ? 'كبّر الجوال' : 'Enlarge phone'}</button>
           </div>
           <div class="phone-col biz ${P.on && P.i >= 0 && STEPS[P.i].hl.includes('biz') ? 'hl' : ''}">
             <div class="phone-label">${icon.truck} ${isAr() ? 'تطبيق الشركاء (عربات الأكل)' : 'Partner app · food trucks'}</div>

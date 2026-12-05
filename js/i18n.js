@@ -83,6 +83,7 @@
     'Book another': 'احجز إعلان ثاني', 'Your live ads': 'إعلاناتك الشغالة', 'Simulated payment': 'دفع تجريبي', 'Your business': 'محلك', 'Your message on the station screen': 'رسالتك على شاشة المحطة',
     'View cart': 'شوف السلة', 'An item in your cart is not on this menu': 'في صنف في سلتك مو من هالقائمة', 'Katara M1': 'كتارا M1', 'Katara M2': 'كتارا M2', 'QU M1': 'جامعة قطر M1',
     // settings
+    '📱 Text an offer to Zad customers': '📱 أرسل عرض لزباين زاد برسالة', 'Send SMS offer': 'أرسل العرض SMS', 'Write the offer first': 'اكتب العرض أول',
     'Language': 'اللغة', 'Choose the language of the app.': 'اختر لغة التطبيق.', 'Business account': 'حساب المحل', 'Which partner is using this phone.': 'أي شريك يستخدم هالجوال.',
     'About': 'عن التطبيق', 'Zad prototype · payments, refunds and machines are simulated.': 'نموذج زاد التجريبي · الدفع والاسترداد والمكاين تجريبية.',
     // push notifications
@@ -91,6 +92,8 @@
   };
 
   const P = [
+    [/^Customers save stamps on their mobile number — no app\. Your offer reaches (\d+) numbers by SMS\.$/, (m) => `الزباين يجمعون أختامهم على رقم جوالهم — بدون تطبيق. عرضك يوصل لـ${m[1]} رقم برسالة SMS.`],
+    [/^Offer sent to (\d+) customers by SMS$/, (m) => `انرسل العرض لـ${m[1]} زبون برسالة SMS`],
     [/^QAR ([\d.,]+)$/, (m) => `${m[1]} ر.ق`],
     [/^− QAR ([\d.,]+)$/, (m) => `− ${m[1]} ر.ق`],
     [/^from QAR ([\d.,]+)$/, (m) => `من ${m[1]} ر.ق`],

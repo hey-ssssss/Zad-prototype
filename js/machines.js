@@ -14,7 +14,7 @@
       packaging: 'Packaging', total: 'Total', payment: 'Payment', tapCard: 'Tap card / phone', cash: 'Cash',
       linkPhone: 'Scan your phone to collect a stamp', linked: 'Rewards linked', dispensing: 'Preparing your order',
       verifyQR: 'Payment confirmed', assign: 'Picking your fresh meal', release: 'Packing it in a clean Zad container', ready: 'Ready in the tray',
-      prepTitle: 'Preparing your order', prepSub: 'Just a moment — we are heating your meal', prepMsgs: ['Picking your fresh meal', 'Heating it up 🔥', 'Packing it in a clean Zad container', 'Almost ready…'], prepSteps: ['Picked', 'Heated', 'Packed', 'Ready'],
+      prepTitle: 'Preparing your order', prepSub: 'Just a moment — we are heating your meal', gameTitle: 'Play while you wait!', gameHow: 'Tap 2 or more matching foods next to each other to pop them', gameScore: 'Score', prepMsgs: ['Picking your fresh meal', 'Heating it up 🔥', 'Packing it in a clean Zad container', 'Almost ready…'], prepSteps: ['Picked', 'Heated', 'Packed', 'Ready'],
       takeMeal: 'Your order is ready!', takeSub: 'Take it from the pick-up tray below', locked: 'Next order opens after pickup', tookIt: 'I took my meal', sensing: 'Tray sensor: waiting for you to take your meal', enjoy: 'Thank you — enjoy your meal!', enjoySub: 'Return the container to any Zad station for QAR 4 back.', collectFirst: 'Please take your meal from the tray first',
       thanks: 'Thank you!', orderNo: 'Order number', newOrder: 'New order', tray: 'Clean containers come out here',
       scanPhone: 'Scan Your Phone', payHere: 'Pay (Cash / Card)', returnTitle: 'Return Your Container', returnSub: 'Get your deposit back instantly',
@@ -25,8 +25,8 @@
       verify: 'Verify', cancel: 'Cancel', processing: 'Processing payment…', items: 'items', freeNext: 'Your sixth packaging use is free.',
       returnAnother: 'Return another', done: 'Done', cleanInside: 'clean containers in this machine',
       whatLike: 'What would you like?', swipe: 'Swipe ← → for more food', by: 'by', addItem: 'Add', cartEmpty: 'Tap a dish to add it',
-      stampsTitle: 'Collect your stamps', noPhone: 'No phone with you? Type your mobile number — your stamps and refunds go to your Zad account.',
-      orScan: 'Or scan your Zad app at the scanner', skip: 'Skip — pay as guest', yourCard: 'Your stamp card', newAcct: 'New Zad account created for this number — we sent the app link by SMS (simulated).',
+      stampsTitle: 'Collect your stamps', noPhone: 'Type your mobile number — your stamps are saved on it, and we text you your receipt and stamps by SMS. No app needed.',
+      orScan: 'Or scan your Zad app at the scanner', skip: 'Skip — pay as guest', yourCard: 'Your stamp card', newAcct: 'Welcome! Your stamp card is now on this number — updates come to you by SMS (simulated).',
       payCard: 'Tap card / phone', applePay: 'Apple Pay', refundTo: 'Your deposit refund goes back to this card', savedAcct: 'and the card is saved to your Zad account',
       help: 'Need help? 24/7 hotline', hq: 'Online · monitored by Zad HQ', advertise: 'Advertise here', adTap: 'Tap to book this screen',
       adTitle: 'Advertise on Zad screens', adSub: 'Your ad on this screen, seen by every customer who orders or returns a container.',
@@ -40,7 +40,7 @@
       packaging: 'التغليف', total: 'الإجمالي', payment: 'الدفع', tapCard: 'المس البطاقة / الهاتف', cash: 'نقدًا',
       linkPhone: 'امسح هاتفك لتحصل على ختم', linked: 'تم ربط المكافآت', dispensing: 'جاري تجهيز طلبك',
       verifyQR: 'تم الدفع', assign: 'نختار وجبتك الطازجة', release: 'نعبيها في عبوة زاد نظيفة', ready: 'جاهزة في درج الاستلام',
-      prepTitle: 'نجهّز طلبك', prepSub: 'لحظات من فضلك — قاعدين نسخّن وجبتك', prepMsgs: ['نختار وجبتك الطازجة', 'نسخّن وجبتك 🔥', 'نعبيها في عبوة زاد نظيفة', 'تقريبًا جاهزة…'], prepSteps: ['اختيار', 'تسخين', 'تعبئة', 'جاهز'],
+      prepTitle: 'نجهّز طلبك', prepSub: 'لحظات من فضلك — قاعدين نسخّن وجبتك', gameTitle: 'العب لين يجهز أكلك!', gameHow: 'اضغط على أكلتين أو أكثر من نفس النوع جنب بعض عشان تفقعهم', gameScore: 'النقاط', prepMsgs: ['نختار وجبتك الطازجة', 'نسخّن وجبتك 🔥', 'نعبيها في عبوة زاد نظيفة', 'تقريبًا جاهزة…'], prepSteps: ['اختيار', 'تسخين', 'تعبئة', 'جاهز'],
       takeMeal: 'طلبك جاهز! استلمه', takeSub: 'خذه من درج الاستلام تحت', locked: 'الطلب الجاي بعد ما تاخذ طلبك', tookIt: 'أخذت طلبي', sensing: 'حساس الدرج: ينتظرك تاخذ طلبك', enjoy: 'بالعافية! وشكرًا لك', enjoySub: 'رجّع العبوة لأي محطة زاد واسترد ٤ ريال.', collectFirst: 'خذ طلبك من الدرج أول',
       thanks: 'شكرًا لك!', orderNo: 'رقم الطلب', newOrder: 'طلب جديد', tray: 'تخرج العبوات النظيفة من هنا',
       scanPhone: 'امسح هاتفك', payHere: 'ادفع (نقدًا / بطاقة)', returnTitle: 'أرجع عبوتك', returnSub: 'استرد التأمين فورًا',
@@ -51,8 +51,8 @@
       verify: 'تحقق', cancel: 'إلغاء', processing: 'جارٍ معالجة الدفع…', items: 'أصناف', freeNext: 'استخدامك السادس للتغليف مجاني.',
       returnAnother: 'إرجاع عبوة أخرى', done: 'تم', cleanInside: 'عبوة نظيفة في هذا الجهاز',
       whatLike: 'شو تبي تاكل؟', swipe: 'اسحب ← → لأكل أكثر', by: 'من', addItem: 'أضف', cartEmpty: 'اضغط على الطبق لإضافته',
-      stampsTitle: 'اجمع أختامك', noPhone: 'ما معك جوالك؟ اكتب رقم جوالك — الأختام والمبالغ المستردة تروح لحسابك في زاد.',
-      orScan: 'أو امسح تطبيق زاد عند الماسح', skip: 'تخطَّ — ادفع كزائر', yourCard: 'بطاقة أختامك', newAcct: 'أنشأنا لك حساب زاد بهذا الرقم — وأرسلنا رابط التطبيق برسالة (محاكاة).',
+      stampsTitle: 'اجمع أختامك', noPhone: 'اكتب رقم جوالك — الأختام تنحفظ على رقمك، ونرسل لك الفاتورة والأختام برسالة SMS. بدون أي تطبيق.',
+      orScan: 'أو امسح تطبيق زاد عند الماسح', skip: 'تخطَّ — ادفع كزائر', yourCard: 'بطاقة أختامك', newAcct: 'أهلًا! بطاقة أختامك صارت على هالرقم — والتحديثات توصلك برسالة SMS (محاكاة).',
       payCard: 'المس البطاقة / الهاتف', applePay: 'Apple Pay', refundTo: 'يرجع لك التأمين على نفس هذه البطاقة', savedAcct: 'وتنحفظ البطاقة في حسابك في زاد',
       help: 'تحتاج مساعدة؟ الخط الساخن ٢٤/٧', hq: 'متصل · تحت مراقبة مركز زاد', advertise: 'أعلن هنا', adTap: 'اضغط لحجز هذه الشاشة',
       adTitle: 'أعلن على شاشات زاد', adSub: 'إعلانك على هذه الشاشة، يشوفه كل زبون يطلب أو يرجّع عبوة.',
@@ -171,10 +171,13 @@
     return { qs, boxes, lines: qs.flatMap((q) => q.lines), meals: qs.reduce((s, q) => s + q.mealSubtotal, 0), packaging: qs.reduce((s, q) => s + q.packagingFee, 0), total: qs.reduce((s, q) => s + q.total, 0), containers, free };
   }
   // the meal is picked, heated and packed while the customer watches the percentage climb
-  const PREP_MS = 11000;
+  // long enough for a few rounds of the mini-game; the guided tour runs it faster
+  const prepMs = () => (window.SHOWCASE && window.SHOWCASE.presenting ? 16000 : 32000);
+  let PREP_MS = 32000;
   function k1Prepare(withBox) {
     stopTimer();
-    K1.pct = 0; K1.prepAt = Date.now();
+    PREP_MS = prepMs();
+    K1.pct = 0; K1.prepAt = Date.now(); gNew();
     go1('prep', { step: 0 });
     let packed = false;
     prepTimer = setInterval(() => UI.safely(() => {
@@ -192,17 +195,73 @@
     }), 120);
   }
   const PREP_C = 2 * Math.PI * 70;
+  /* ---------- "Food Pop": a tiny game on the screen while the meal heats ---------- */
+  const G_ITEMS = ['🍔', '🍕', '🥗', '🍩', '🍉'];
+  const GW = 7; const GH = 5;
+  const gRand = () => Math.floor(Math.random() * G_ITEMS.length);
+  function gNew() { K1.game = { cells: Array.from({ length: GW * GH }, gRand), score: 0, fresh: [], last: 0, combo: '' }; gEnsureMove(); }
+  function gGroup(i) {
+    const g = K1.game; const v = g.cells[i]; const seen = new Set([i]); const st = [i];
+    while (st.length) {
+      const k = st.pop(); const x = k % GW; const y = Math.floor(k / GW);
+      [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].forEach(([a, b]) => {
+        if (a < 0 || b < 0 || a >= GW || b >= GH) return;
+        const j = b * GW + a;
+        if (!seen.has(j) && g.cells[j] === v) { seen.add(j); st.push(j); }
+      });
+    }
+    return [...seen];
+  }
+  function gEnsureMove() {
+    const g = K1.game;
+    for (let i = 0; i < g.cells.length; i++) if (gGroup(i).length > 1) return;
+    g.cells = Array.from({ length: GW * GH }, gRand); gEnsureMove();
+  }
+  function gPop(i) {
+    const g = K1.game; if (!g) return false;
+    const grp = gGroup(i);
+    if (grp.length < 2) return false;
+    grp.forEach((k) => { g.cells[k] = null; });
+    g.fresh = [];
+    for (let x = 0; x < GW; x++) {
+      const col = []; for (let y = GH - 1; y >= 0; y--) { const v = g.cells[y * GW + x]; if (v !== null) col.push(v); }
+      for (let y = GH - 1, n = 0; y >= 0; y--, n++) {
+        const k = y * GW + x;
+        if (n < col.length) g.cells[k] = col[n]; else { g.cells[k] = gRand(); g.fresh.push(k); }
+      }
+    }
+    const pts = grp.length * (grp.length - 1) * 5;
+    g.score += pts; g.last = pts;
+    g.combo = grp.length >= 6 ? (lang === 'ar' ? 'رهيب! 🔥' : 'Amazing! 🔥') : grp.length >= 4 ? (lang === 'ar' ? 'حلو! ✨' : 'Nice! ✨') : '';
+    gEnsureMove();
+    return true;
+  }
+  // for the guided tour: pop the biggest group
+  function gAutoTap() {
+    const g = K1.game; if (!g || K1.screen !== 'prep') return;
+    let best = -1; let size = 1;
+    for (let i = 0; i < g.cells.length; i++) { const n = gGroup(i).length; if (n > size) { size = n; best = i; } }
+    if (best >= 0 && gPop(best)) APP.rerender();
+  }
+  UI.act({ gTap(el) { if (K1.screen !== 'prep') return; if (gPop(Number(el.dataset.i))) APP.rerender(); else { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); } } });
+
   function prepScreen() {
     const pct = K1.pct || 0;
-    const msgs = t('prepMsgs'); const steps = t('prepSteps');
+    const msgs = t('prepMsgs');
+    const g = K1.game || (gNew(), K1.game);
     return {
       head: screenHead(t('prepTitle')),
-      body: `<div class="prep">
-        <div class="prep-ring"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" class="bg"/><circle cx="80" cy="80" r="70" class="val" style="stroke-dasharray:${PREP_C};stroke-dashoffset:${PREP_C * (1 - pct / 100)}"/></svg>
-          <div class="prep-mid"><b class="prep-num">${pct}%</b><span>${K1.step === 1 ? '🔥' : K1.step === 2 ? '📦' : K1.step === 3 ? '✨' : '🍽️'}</span></div></div>
-        <h2>${msgs[K1.step] || msgs[0]}</h2>
-        <p class="muted">${t('prepSub')}</p>
-        <div class="prep-steps">${steps.map((x, i) => `<span class="${i < K1.step ? 'done' : i === K1.step ? 'now' : ''}"><i>${i < K1.step ? '✓' : i + 1}</i>${x}</span>`).join('')}</div>
+      body: `<div class="prep game-on">
+        <div class="prep-top">
+          <div class="prep-ring sm"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" class="bg"/><circle cx="80" cy="80" r="70" class="val" style="stroke-dasharray:${PREP_C};stroke-dashoffset:${PREP_C * (1 - pct / 100)}"/></svg>
+            <div class="prep-mid"><b class="prep-num">${pct}%</b></div></div>
+          <div class="prep-txt"><b>${msgs[K1.step] || msgs[0]}</b><span>${t('prepSub')}</span></div>
+        </div>
+        <div class="game">
+          <div class="game-head"><b>🎮 ${t('gameTitle')}</b><span class="game-score">${t('gameScore')}: <b>${g.score}</b>${g.combo ? ` <i class="game-combo">${g.combo}</i>` : ''}</span></div>
+          <div class="game-board" dir="ltr" style="grid-template-columns:repeat(${GW},1fr)">${g.cells.map((v, i) => `<button class="gc c${v} ${g.fresh.includes(i) ? 'fresh' : ''}" data-act="gTap" data-i="${i}" aria-label="${G_ITEMS[v]}">${G_ITEMS[v]}</button>`).join('')}</div>
+          <div class="game-how">${t('gameHow')}</div>
+        </div>
       </div>`
     };
   }
@@ -392,7 +451,6 @@
               <p style="margin:0">${t('noPhone')}</p>
               <div class="phone-input"><span class="cc">🇶🇦 +974</span><span class="num mono">${d ? fmtPhone(d) : '<span class="ph">5XXX XXXX</span>'}</span></div>
               <button class="btn btn-primary btn-lg" data-act="k1PhoneGo" ${d.length === 8 ? '' : 'disabled'}>${t('next')} ${icon.arrowR}</button>
-              <button class="btn btn-ghost btn-sm" data-act="k1LinkPhone">${icon.qr} ${t('orScan')}</button>
             </div>
             <div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].map((k) => k === 'ok' ? `<button class="ok" data-act="k1PhoneGo" ${d.length === 8 ? '' : 'disabled'}>✓</button>` : `<button data-act="k1Key" data-d="${k}">${k === 'del' ? '⌫' : k}</button>`).join('')}</div>
           </div>`,
@@ -493,7 +551,6 @@
           <h1 style="font-size:2.2rem">${t('orderTitle')}</h1><p class="muted" style="margin-top:-8px">${t('orderSub')}</p>
           <div class="big-choice">
             <button class="btn btn-primary btn-xl" data-act="k1Go" data-to="trucks">${icon.cart} ${t('start')}</button>
-            <button class="btn btn-ghost btn-xl" data-act="k1Go" data-to="scan">${icon.qr} ${t('scanExisting')}</button>
             <button class="btn btn-sm" data-act="k1Go" data-to="how">${icon.info} ${t('how')}</button>
           </div>
           <div>${langSwitch()}</div>
@@ -880,10 +937,7 @@
         <h1 style="font-size:2rem;margin:0">${t('orderTitle')}</h1><p class="muted" style="margin:-4px 0 4px">${t('orderSub')}</p>
         <div class="big-choice">
           <button class="btn btn-primary btn-xl" data-act="stOrder">${icon.cart} ${t('start')}</button>
-          <div class="grid g2" style="gap:10px">
-            <button class="btn btn-ghost btn-lg" data-act="stScanOrder">${icon.qr} ${t('scanExisting')}</button>
-            <button class="btn btn-ghost btn-lg" data-act="stReturn">${icon.recycle} ${t('returnTitle')}</button>
-          </div>
+          <button class="btn btn-ghost btn-lg" data-act="stReturn">${icon.recycle} ${t('returnTitle')}</button>
           <button class="btn btn-sm" data-act="k1Go" data-to="boxes">${UI.boxArt('rect', 28)} ${lang === 'ar' ? 'شوف صحوننا' : 'See our containers'}</button>
         </div>
         <div>${langSwitch()}</div>
@@ -983,7 +1037,7 @@
         <div class="st-mid">
           <div class="bezel st-screen"><div class="screen" dir="${dir()}">${sc.head}<div class="scr-body">${sc.body}</div>${sc.foot ? `<div class="scr-foot">${sc.foot}</div>` : ''}</div></div>
           <div class="st-side">
-            <div class="st-scan module"><div class="scanner ${scanning ? '' : 'idle'}" data-act="k1LinkPhone" title="Scan your phone"><i></i></div><span class="mod-lbl">${ar ? 'امسح التطبيق' : 'Scan app'}</span></div>
+            <div class="st-scan module"><div class="scanner ${scanning ? '' : 'idle'}" data-act="k1LinkPhone" title="Scan your phone"><i></i></div><span class="mod-lbl">${ar ? 'امسح QR' : 'Scan QR'}</span></div>
             <div class="st-pay module ${paying ? 'live' : ''}"><div class="tap" data-act="k1Pay" data-m="card" title="Tap card">${icon.nfc}</div><span class="mod-lbl">${ar ? 'بطاقة · Apple Pay' : 'Card · Apple Pay'}</span></div>
             ${stockWindow()}
           </div>
@@ -1000,7 +1054,7 @@
 
   /* Hooks used by the Machine + Phone screen (the phone sends scans to these machines) */
   window.KIOSK = {
-    AR_NAMES,
+    AR_NAMES, gameTap: gAutoTap,
     showcase: false,
     m1Machine, m2Machine, machinePicker, stationMachine,
     K1, K2, ST, go1, go2, k1Reset, k2Reset, k2Sense, k2Clean, pay: k1DoPay,

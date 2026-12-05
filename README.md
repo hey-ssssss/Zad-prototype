@@ -2,7 +2,7 @@
 
 **▶ Live demo: https://hey-ssssss.github.io/Zad-prototype/**
 
-Zad is a smart food station for food trucks that serves meals in **reusable containers** instead of single-use plastic. You order at the machine or on your phone. The meal is heated and comes out in the pick-up tray with a steel cutlery set. When you're done, you return the container at the same station, get your deposit back and collect loyalty stamps. The station washes and sanitises the container for the next meal.
+Zad is a smart food station for food trucks that serves meals in **reusable containers** instead of single-use plastic. You order on the station's screen and type your mobile number, with no app to download. While the meal heats, a little game keeps you busy. The meal then comes out in the pick-up tray with a steel cutlery set. When you're done, you return the container at the same station, get your deposit back and collect stamps, which arrive by **SMS**. The station washes and sanitises the container for the next meal.
 
 NextGen Founders Hackathon · Track 02 — Circular Materials · Proof of concept (interactive prototype)
 
@@ -17,24 +17,25 @@ Open the live link above on a **laptop or desktop** (Chrome, Edge or Safari). Th
 | Part | What it is |
 |---|---|
 | **The Zad station** (left) | The kiosk touch-screen, return unit, ad screen and pick-up tray |
-| **Customer app** (middle phone) | The app for people ordering food |
+| **Zad Drinks** (small machine) | A *future idea*: drinks in stainless-steel cups. Click it to read more |
+| **Customer's phone** (middle phone) | Text messages (SMS) from Zad: receipt, stamps and offers. Customers need no app |
 | **Zad Business app** (right phone) | The app for food-truck partners |
 
 ### Option 1: guided tour (recommended, ~3 min)
-Click **▶ Start presentation** at the top. It walks you step by step through ordering, heating and pick-up, returning a container, refunds, stamps, the partner app and advertising. Use **Next →** to move on.
+Click **▶ Start presentation** at the top. It walks you step by step through ordering, the mini-game while the meal heats, pick-up, returning a container, refunds, SMS stamps and offers, the partner app, advertising and the future drinks machine. Use **Next →** to move on.
 
 ### Option 2: try it yourself
-1. **Order a meal:** on the station screen tap **Start order** → pick dishes → **Next** → pay (card / Apple Pay are simulated).
-2. **Watch it get ready:** a progress screen shows the meal heating (20% → 100%), then *"Your order is ready"*. The meal and a steel cutlery set drop into the pick-up tray.
+1. **Order a meal:** on the station screen tap **Start order** → pick dishes → **Next** → type any 8-digit mobile number (e.g. `55123456`) → pay (card / Apple Pay are simulated). The receipt arrives as an SMS on the customer's phone.
+2. **Play while it heats:** the screen shows the meal's progress (0% → 100%) and a small game: tap 2 or more matching foods next to each other to pop them. Then *"Your order is ready"*, and the meal and a steel cutlery set drop into the pick-up tray.
 3. **Pick it up:** click the glowing tray. The station locks new orders until the meal is collected, then says *"Thank you, enjoy your meal!"*
-4. **Return the container:** tap **Return Your Container** (or use the small return unit on the left). The barcode is scanned, the deposit (QAR 4) is refunded and a stamp is added.
-5. **Customer phone:** sign in with a demo account (no password), see stamps, active containers, refunds and nearby stations.
-6. **Business phone:** see stock for every machine, refill a dish when it runs low, view sales, and **book an ad** that appears on the station screen.
+4. **Return the container:** tap **Return Your Container** (or use the small return unit on the left). The barcode is scanned, the deposit (QAR 4) is refunded, a stamp is added and an SMS says how many stamps you have. With 5 stamps, the 6th packaging is free.
+5. **Business phone:** see stock for every machine, refill a dish when it runs low, view sales, **book an ad** that appears on the station screen, and **text an offer** to Zad customers.
 
 ### Extra things to try
-- **🌐 Language:** the globe button in the top bar switches the whole demo between **English and Arabic**. On the customer phone the language is also in **Profile**.
+- **🌐 Language:** the globe button in the top bar switches the whole demo between **English and Arabic**.
 - **⟳ 360°:** see the station from every side (front, return side, back, ad side). Drag to rotate.
 - **🔍 Enlarge phone:** open either phone full-size.
+- **Zad Drinks (future idea):** the small machine next to the station shows where Zad goes next: karak, hibiscus and cold drinks in steel cups that are returned, washed and reused.
 - **Reset:** the demo saves its data in your browser. To start fresh, clear the site data or open the link in a private window.
 
 ---
@@ -69,12 +70,12 @@ An internet connection is used only for fonts and the QR-code library; the demo 
 ```
 index.html        entry page
 css/styles.css    all styles (station, phones, 360° model)
-js/db.js          simulated backend: orders, stock, containers, refunds, stamps (saved in localStorage)
-js/machines.js    station screens: ordering, heating, pick-up, returns, ads
-js/showcase.js    the Machine + Phone page, 360° model and guided tour
-js/customer.js    customer app screens
+js/db.js          simulated backend: orders, stock, containers, refunds, stamps, SMS (saved in localStorage)
+js/machines.js    station screens: ordering, heating + mini-game, pick-up, returns, ads
+js/showcase.js    the main page: station, SMS phone, drinks machine, 360° model, guided tour
+js/customer.js    customer web screens (not used in the main demo: customers use SMS)
 js/partner.js     Zad Business (food-truck partner) app
-js/i18n.js        English ↔ Arabic for the phone apps
+js/i18n.js        English ↔ Arabic for the phone screens
 js/ui.js          shared UI helpers (icons, QR, cutlery, containers)
 js/app.js         routing and app shell
 serve.js          tiny local web server (no dependencies)

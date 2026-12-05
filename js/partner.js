@@ -102,10 +102,25 @@
       }
       return `<div class="wrap"><section class="block stack" style="padding-top:14px">
         <h2 style="margin:0">Advertise</h2>${body}
+        <form class="card stack" data-submit="bizSms" style="gap:8px">
+          <b>📱 Text an offer to Zad customers</b>
+          <p class="small muted" style="margin:0">Customers save stamps on their mobile number — no app. Your offer reaches ${ZAD.db.users.filter((u) => u.role === 'customer' && u.phone).length} numbers by SMS.</p>
+          <input name="msg" maxlength="90" placeholder="e.g. 2 burgers for QAR 40 this weekend" required>
+          <button class="btn btn-primary btn-block" type="submit">Send SMS offer</button>
+        </form>
         ${mine.length ? `<div class="card"><b>Your live ads</b>${mine.map((a) => `<div class="row between small" style="margin-top:8px"><span>📣 ${esc(a.message)}</span><span class="muted">${Math.max(1, Math.ceil((a.endsAt - Date.now()) / 864e5))} d left</span></div>`).join('')}</div>` : ''}
       </section></div>`;
     }
   };
+
+  UI.act({
+    bizSms(data, form) {
+      const t = ZAD.truck(partnerId()); const msg = String((data && data.msg) || '').trim();
+      if (msg.length < 3) throw new Error('Write the offer first');
+      const n = ZAD.sendPromo(`${t.name} on Zad: ${msg}`, `${t.name} في زاد: ${msg}`);
+      form.reset(); const L = window.PHONE_I18N; const done = `Offer sent to ${n} customers by SMS`; UI.toast(L && L.get() === 'ar' ? L.tr(done) : done, 'ok');
+    }
+  });
 
   /* ---------- SETTINGS: language and which business uses the phone ---------- */
   VIEWS['biz-settings'] = {

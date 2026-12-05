@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const VERSION = 7;
+  const VERSION = 8;
   const KEY = 'zad_db_v4';
   const SESSION_KEY = 'zad_session_v3';
 
@@ -121,6 +121,24 @@
   function log(type, msg, meta) {
     db.activity.unshift({ id: newId('L'), at: now(), type, msg, meta: meta || null });
     if (db.activity.length > 500) db.activity.length = 500;
+  }
+
+  /* ---------------- SMS: customers need no app — receipts, stamps and offers go to their mobile number ---------------- */
+  function smsTo(userId, en, ar, kind) {
+    const u = userId ? db.users.find((x) => x.id === userId) : null;
+    if (!u || !u.phone) return;
+    if (!db.sms) db.sms = [];
+    db.sms.push({ id: newId('S'), phone: u.phone, userId: u.id, en, ar, kind: kind || 'info', at: now() });
+    if (db.sms.length > 300) db.sms.splice(0, db.sms.length - 300);
+  }
+  const starsOf = (n, max) => '●'.repeat(Math.min(n, max)) + '○'.repeat(Math.max(0, max - n));
+  function sendPromo(en, ar) {
+    return tx(() => {
+      const users = db.users.filter((u) => u.role === 'customer' && u.phone);
+      users.forEach((u) => smsTo(u.id, en, ar, 'promo'));
+      log('sms', `Offer sent by SMS to ${users.length} customers`);
+      return users.length;
+    });
   }
 
   /* ---------------- lookups ---------------- */
@@ -321,6 +339,11 @@
       db.orders.push(o);
       db.payments.push(pay);
       log('order', `${o.code} placed at ${q.truck.name} · ${money(o.total)} paid (simulated ${method})`, { orderId: o.id });
+      if (o.userId) {
+        const a = loyalty(o.userId); const max = db.config.rewardAfter;
+        smsTo(o.userId, `Zad: order ${o.code} paid ${money(o.total)} at ${q.truck.name}. Stamps ${a.stamps}/${max} ${starsOf(a.stamps, max)}. Return the container for ${money(o.depositPer)} back.`,
+          `زاد: تم دفع طلبك ${o.code} بقيمة ${money(o.total).replace('QAR', 'ر.ق')} من ${q.truck.name}. أختامك ${a.stamps}/${max} ${starsOf(a.stamps, max)}. رجّع العبوة ويرجع لك ${money(o.depositPer).replace('QAR', 'ر.ق')}.`, 'order');
+      }
       return o;
     });
   }
@@ -478,6 +501,11 @@
       c.returnedAt = now();
       o.returnedIds.push(c.id);
       log('return', `${c.id} returned at ${m.short} · ${money(amount)} refunded${kind === 'reward' ? ' (free 6th-use reward)' : ''}${o.userId ? '' : ' · guest'}`, { orderId: o.id });
+      if (acct) {
+        const max = db.config.rewardAfter; const ar$ = money(amount).replace('QAR', 'ر.ق');
+        if (kind === 'reward') smsTo(o.userId, `Zad: 🎁 your packaging was FREE this time — ${money(amount)} back to your card. Your stamp card starts again.`, `زاد: 🎁 التغليف هالمرة مجاني — رجع لك ${ar$} على بطاقتك. وبطاقة الأختام بدأت من جديد.`, 'reward');
+        else smsTo(o.userId, `Zad: thanks for returning your container 🌿 ${money(amount)} back to your card. Stamps ${acct.stamps}/${max} ${starsOf(acct.stamps, max)}${acct.stamps >= max ? ' — your next packaging is free!' : ''}`, `زاد: شكرًا لإرجاع العبوة 🌿 رجع لك ${ar$} على بطاقتك. أختامك ${acct.stamps}/${max} ${starsOf(acct.stamps, max)}${acct.stamps >= max ? ' — التغليف الجاي مجاني!' : ''}`, 'stamp');
+      }
       return { refund: clone(r), isReward: kind === 'reward', stampsBefore, account: acct ? clone(acct) : null, orderCode: o.code, containerId: c.id };
     });
   }
@@ -809,7 +837,7 @@
       version: VERSION, seededAt: realNow, updatedAt: realNow, seq: 1000, containerSeq: 1000,
       config: Object.assign({}, DEFAULT_CONFIG),
       users: [], trucks: [], menu: [], ads: [], stock: {}, machines: [], containers: [], orders: [], payments: [], refunds: [], forfeits: [],
-      loyalty: {}, loyaltyTx: [], cleaningLogs: [], subscriptions: [], requests: [], activity: []
+      loyalty: {}, loyaltyTx: [], cleaningLogs: [], subscriptions: [], requests: [], activity: [], sms: []
     };
 
     db.users.push(
@@ -989,7 +1017,7 @@
     BOX_TYPES, boxKind, itemBox, PLANS, LIFECYCLE, EXTRA_STATUSES, CLEANING_STEPS, ORDER_FLOW,
     truck, machine, order, container, user, orderByCode, loyalty: (id) => (id ? (db.loyalty[id] || { userId: id, stamps: 0, lifetimeCycles: 0, rewardsRedeemed: 0, refundsTotal: 0 }) : null), cleanAt,
     session, currentUser, signIn, createUser, updatePrefs, findUserByPhone, setCardOnFile, normPhone,
-    AD_PLANS, addAd, activeAds, stockOf, restock, restockTruck, partnerView,
+    AD_PLANS, addAd, activeAds, stockOf, restock, restockTruck, partnerView, sendPromo,
     quote, placeOrder, checkOrderForDispense, dispense, setOrderStatus,
     normaliseContainerId, verifyContainer, returnContainer,
     cleaningStep, cleanAllDirty,

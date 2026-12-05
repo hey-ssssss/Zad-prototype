@@ -2,6 +2,8 @@
 
 **▶ Live demo: https://zad-prototype.onrender.com**
 
+**📊 Pitch deck: [Zad-Pitch-Deck.pptx](Zad-Pitch-Deck.pptx)**
+
 Zad is a smart food station for food trucks that serves meals in **reusable containers** instead of single-use plastic. You order on the station's screen and type your mobile number, with no app to download. While the meal heats, a little game keeps you busy. The meal then comes out in the pick-up tray with a steel cutlery set. When you're done, you return the container at the same station, get your deposit back and collect stamps, which arrive by **SMS**. The station washes and sanitises the container for the next meal.
 
 NextGen Founders Hackathon · Track 02 — Circular Materials · Proof of concept (interactive prototype)
@@ -47,14 +49,14 @@ No installation or build step is needed; it is plain HTML, CSS and JavaScript.
 **With Node.js (recommended)**
 ```bash
 git clone https://github.com/hey-ssssss/Zad-prototype.git
-cd Zad-prototype
+cd Zad-prototype/code
 node serve.js
 ```
-Then open **http://localhost:5110** in your browser. (On Windows you can also double-click `Start Zad.bat`.)
+Then open **http://localhost:5110** in your browser. (On Windows you can also double-click `code/Start Zad.bat`.)
 
 **With Python instead**
 ```bash
-cd Zad-prototype
+cd Zad-prototype/code
 python -m http.server 5110
 ```
 Then open **http://localhost:5110**.
@@ -68,16 +70,19 @@ An internet connection is used only for fonts and the QR-code library; the demo 
 ## Project structure
 
 ```
-index.html        entry page
-css/styles.css    all styles (station, phones, 360° model)
-js/db.js          simulated backend: orders, stock, containers, refunds, stamps, SMS (saved in localStorage)
-js/machines.js    station screens: ordering, heating, pick-up, returns, ads
-js/minigames.js   the five mini-games shown while the meal heats
-js/showcase.js    the main page: station, SMS phone, drinks machine, 360° model, guided tour
-js/customer.js    customer web screens (not used in the main demo: customers use SMS)
-js/partner.js     Zad Business (food-truck partner) app
-js/i18n.js        English ↔ Arabic for the phone screens
-js/ui.js          shared UI helpers (icons, QR, cutlery, containers)
-js/app.js         routing and app shell
-serve.js          tiny local web server (no dependencies)
+README.md               this file
+Zad-Pitch-Deck.pptx     our pitch deck (8 slides)
+code/                   the prototype website
+  index.html        entry page
+  css/styles.css    all styles (station, phones, 360° model)
+  js/db.js          simulated backend: orders, stock, containers, refunds, stamps, SMS (saved in localStorage)
+  js/machines.js    station screens: ordering, heating, pick-up, returns, ads
+  js/minigames.js   the five mini-games shown while the meal heats
+  js/showcase.js    the main page: station, SMS phone, drinks machine, 360° model, guided tour
+  js/customer.js    customer web screens (not used in the main demo: customers use SMS)
+  js/partner.js     Zad Business (food-truck partner) app
+  js/i18n.js        English ↔ Arabic for the phone screens
+  js/ui.js          shared UI helpers (icons, QR, cutlery, containers)
+  js/app.js         routing and app shell
+  serve.js          tiny local web server (no dependencies)
 ```

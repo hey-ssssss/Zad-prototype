@@ -9,9 +9,9 @@
   const NAMES = { pop: ['Food Pop', 'فقّع الأكل'], snake: ['Hungry Snake', 'الثعبان الجوعان'], fill: ['Colour Flood', 'عبّي الألوان'], catch: ['Catch the Food', 'التقط الأكل'], memory: ['Memory Match', 'لعبة الذاكرة'] };
   const HOW = {
     pop: ['Tap 2 or more matching foods next to each other to pop them', 'اضغط على أكلتين أو أكثر من نفس النوع جنب بعض عشان تفقعهم'],
-    snake: ['Use the arrows (or your keyboard) to eat the food — don’t bite your tail!', 'استخدم الأسهم عشان تاكل الأكل — لا تعض ذيلك!'],
+    snake: ['Swipe on the board, or tap where you want the snake to go', 'اسحب بإصبعك على اللوحة، أو اضغط وين تبي الثعبان يروح'],
     fill: ['Pick a colour to grow your area from the top corner — fill the whole board', 'اختر لون عشان تكبر منطقتك من الزاوية — عبّي اللوحة كلها بلون واحد'],
-    catch: ['Move the steel box to catch the food — avoid the plastic bottles!', 'حرّك العبوة الستيل والتقط الأكل — وابعد عن قناني البلاستيك!'],
+    catch: ['Drag the steel box with your finger to catch food — avoid plastic!', 'اسحب العبوة الستيل بإصبعك والتقط الأكل — وابعد عن البلاستيك!'],
     memory: ['Flip two cards at a time and find all the matching pairs', 'اقلب كرتين كل مرة ولاقِ كل الأزواج المتشابهة']
   };
   const rnd = (n) => Math.floor(Math.random() * n);
@@ -111,11 +111,11 @@
   /* ---------- Catch the Food ---------- */
   function catchStep() {
     S.t += 1;
-    if (S.t % 7 === 0) S.items.push({ x: 0.08 + Math.random() * 0.84, y: -0.05, e: Math.random() < 0.22 ? '🧴' : FOODS[rnd(FOODS.length)], v: 0.016 + Math.random() * 0.012 });
+    if (S.t % 9 === 0) S.items.push({ x: 0.1 + Math.random() * 0.8, y: -0.05, e: Math.random() < 0.2 ? '🧴' : FOODS[rnd(FOODS.length)], v: 0.011 + Math.random() * 0.008 });
     if (S.auto) { const tgt = S.items.filter((it) => it.e !== '🧴').sort((a, b) => b.y - a.y)[0]; if (tgt) S.x += Math.max(-0.05, Math.min(0.05, tgt.x - S.x)); }
     S.items.forEach((it) => { it.y += it.v; });
     S.items = S.items.filter((it) => {
-      if (it.y >= 0.82 && it.y < 0.95 && Math.abs(it.x - S.x) < 0.11) {
+      if (it.y >= 0.8 && it.y < 0.97 && Math.abs(it.x - S.x) < 0.14) {
         if (it.e === '🧴') { S.score = Math.max(0, S.score - 5); S.msg = L(['No plastic! −5', 'لا للبلاستيك! −٥']); } else { S.score += 5; S.msg = ''; }
         S.flash = { e: it.e === '🧴' ? '✖' : '+5', x: it.x, t: 6 };
         return false;
@@ -189,7 +189,7 @@
       g.fillStyle = sky; g.fillRect(0, 0, W, H);
       g.font = '28px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       S.items.forEach((it) => g.fillText(it.e, it.x * W, it.y * H));
-      const bw = W * 0.2; const bx = S.x * W - bw / 2; const by = H * 0.84;
+      const bw = W * 0.24; const bx = S.x * W - bw / 2; const by = H * 0.84;
       const steel = g.createLinearGradient(bx, 0, bx + bw, 0); steel.addColorStop(0, '#8E979A'); steel.addColorStop(0.45, '#F3F6F7'); steel.addColorStop(1, '#7F888B');
       g.fillStyle = steel; g.beginPath(); g.roundRect(bx, by, bw, H * 0.13, 8); g.fill();
       g.fillStyle = '#3D5A33'; g.fillRect(bx, by + H * 0.045, bw, H * 0.045);
@@ -202,7 +202,7 @@
   function tick() {
     if (!S) return;
     tickN += 1;
-    if (S.type === 'snake' && tickN % 2 === 0) snakeStep();
+    if (S.type === 'snake' && tickN % 3 === 0) snakeStep();
     if (S.type === 'catch') catchStep();
     draw();
     const sc = document.querySelector('.game-score b'); if (sc) sc.textContent = S.score;
@@ -234,13 +234,13 @@
     if (S.type === 'pop') {
       body = `<div class="game-board" dir="ltr" style="grid-template-columns:repeat(${PW},1fr)">${S.cells.map((v, i) => `<button class="gc c${v} ${S.fresh.includes(i) ? 'fresh' : ''}" data-act="mgPop" data-i="${i}" aria-label="${FOODS[v]}">${FOODS[v]}</button>`).join('')}</div>`;
     } else if (S.type === 'snake') {
-      body = `<div class="mg-row"><canvas class="mg-cv" width="320" height="200"></canvas>
+      body = `<div class="mg-row"><canvas class="mg-cv snake" width="340" height="212"></canvas>
         <div class="mg-pad" dir="ltr"><span></span><button data-act="mgDir" data-d="up">▲</button><span></span><button data-act="mgDir" data-d="left">◀</button><span></span><button data-act="mgDir" data-d="right">▶</button><span></span><button data-act="mgDir" data-d="down">▼</button><span></span></div></div>`;
     } else if (S.type === 'fill') {
       body = `<div class="mg-row"><div class="fill-board" dir="ltr" style="grid-template-columns:repeat(${FN},1fr)">${S.grid.map((c) => `<i style="background:${FILL[c]}"></i>`).join('')}</div>
         <div class="fill-pick"><span>${L(['Moves', 'الحركات'])}: <b>${S.moves}</b></span>${FILL.map((c, i) => `<button data-act="mgFill" data-c="${i}" style="background:${c}" class="${i === S.grid[0] ? 'on' : ''}" aria-label="colour ${i + 1}"></button>`).join('')}</div></div>`;
     } else if (S.type === 'catch') {
-      body = `<div class="mg-row"><button class="mg-side" data-act="mgMove" data-d="-1">◀</button><canvas class="mg-cv catch" width="320" height="200" data-act="mgAim"></canvas><button class="mg-side" data-act="mgMove" data-d="1">▶</button></div>`;
+      body = `<div class="mg-row"><button class="mg-side" data-act="mgMove" data-d="-1">◀</button><canvas class="mg-cv catch" width="340" height="210"></canvas><button class="mg-side" data-act="mgMove" data-d="1">▶</button></div>`;
     } else if (S.type === 'memory') {
       body = `<div class="mem-board" dir="ltr">${S.cards.map((e, i) => { const up = S.open.includes(i) || S.found.includes(i); return `<button class="mem ${up ? 'up' : ''} ${S.found.includes(i) ? 'got' : ''}" data-act="mgFlip" data-i="${i}">${up ? e : '<span>Z</span>'}</button>`; }).join('')}</div>`;
     }
@@ -252,9 +252,31 @@
     mgDir(el) { if (prepping() && S.type === 'snake') turn(el.dataset.d); },
     mgFill(el) { if (prepping() && S.type === 'fill' && fillPick(Number(el.dataset.c))) rerender(); },
     mgMove(el) { if (prepping() && S.type === 'catch') moveBox(Number(el.dataset.d) * 0.12); },
-    mgAim(el, e) { if (!prepping() || S.type !== 'catch' || !e) return; const r = el.getBoundingClientRect(); S.x = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width)); S.auto = false; },
     mgFlip(el) { if (prepping() && S.type === 'memory' && flip(Number(el.dataset.i))) rerender(); },
     mgNext() { if (!prepping()) return; start(); rerender(); }
+  });
+  /* touch: swipe or tap the snake board; drag the catch box with a finger */
+  let touch = null;
+  const inCanvas = (e) => e.target && e.target.closest && e.target.closest('.mg-cv');
+  const aim = (cv, e) => { const r = cv.getBoundingClientRect(); S.x = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width)); S.auto = false; };
+  document.addEventListener('pointerdown', (e) => {
+    const cv = inCanvas(e); if (!cv || !prepping()) return;
+    touch = { x: e.clientX, y: e.clientY, cv };
+    if (S.type === 'catch') aim(cv, e);
+    e.preventDefault();
+  });
+  document.addEventListener('pointermove', (e) => { if (touch && prepping() && S.type === 'catch') { aim(touch.cv, e); e.preventDefault(); } });
+  document.addEventListener('pointerup', (e) => {
+    if (!touch) return;
+    const t0 = touch; touch = null;
+    if (!prepping() || S.type !== 'snake') return;
+    const dx = e.clientX - t0.x; const dy = e.clientY - t0.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 18) { turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); return; }
+    // a tap: turn towards the finger, relative to the snake's head
+    const r = t0.cv.getBoundingClientRect(); const h = S.body[0];
+    const hx = r.left + ((h.x + 0.5) / SW) * r.width; const hy = r.top + ((h.y + 0.5) / SH) * r.height;
+    const tx = e.clientX - hx; const ty = e.clientY - hy;
+    if (S.dir.x !== 0) turn(ty < 0 ? 'up' : 'down'); else turn(tx < 0 ? 'left' : 'right');
   });
   document.addEventListener('keydown', (e) => {
     if (!prepping()) return;
@@ -264,5 +286,5 @@
     if (S.type === 'catch' && (k === 'left' || k === 'right')) { moveBox(k === 'left' ? -0.1 : 0.1); e.preventDefault(); }
   });
 
-  window.MINIGAMES = { start, tick, render, auto, TYPES, get current() { return S ? S.type : null; } };
+  window.MINIGAMES = { start, tick, render, auto, TYPES, get current() { return S ? S.type : null; }, get state() { return S; } };
 })();

@@ -1110,3 +1110,16 @@ body.embed .kpi-row .kpi .sub { font-size: .68rem; }
 .mem.up { background: #fff; box-shadow: 0 0 0 2px #DCE5CF; transform: rotateY(360deg); }
 .mem.got { background: #EAF5DC; box-shadow: 0 0 0 2px #B8D98F; }
 .mg-pop .game-board { max-width: 320px; }
+/* touch-friendly mini-games: big targets, no text selection, no scroll while playing */
+.game, .game * { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.mg-cv { width: 340px; height: 212px; touch-action: none; cursor: pointer; }
+.mg-pad { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); gap: 5px; }
+.mg-pad button { font-size: 1.25rem; border-radius: 14px; }
+.mg-side { width: 56px; height: 120px; font-size: 1.5rem; border-radius: 16px; }
+.fill-pick { grid-template-columns: repeat(2, 58px); gap: 10px; }
+.fill-pick button { width: 58px; height: 58px; }
+.fill-board { width: 228px; height: 228px; }
+.mem-board { grid-template-columns: repeat(6, 66px); }
+.mem { height: 80px; }
+.gc { min-height: 42px; }
+.game-how .link-btn { padding: 6px 10px; border-radius: 999px; background: #EEF3E6; text-decoration: none; }

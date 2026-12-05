@@ -49,14 +49,14 @@ No installation or build step is needed; it is plain HTML, CSS and JavaScript.
 **With Node.js (recommended)**
 ```bash
 git clone https://github.com/hey-ssssss/Zad-prototype.git
-cd Zad-prototype/code
+cd Zad-prototype/demo-website
 node serve.js
 ```
-Then open **http://localhost:5110** in your browser. (On Windows you can also double-click `code/Start Zad.bat`.)
+Then open **http://localhost:5110** in your browser. (On Windows you can also double-click `demo-website/Start Zad.bat`.)
 
 **With Python instead**
 ```bash
-cd Zad-prototype/code
+cd Zad-prototype/demo-website
 python -m http.server 5110
 ```
 Then open **http://localhost:5110**.
@@ -72,7 +72,7 @@ An internet connection is used only for fonts and the QR-code library; the demo 
 ```
 README.md               this file
 Zad-Pitch-Deck.pptx     our pitch deck (8 slides)
-code/                   the prototype website
+demo-website/           the live demo website (all the code)
   index.html        entry page
   css/styles.css    all styles (station, phones, 360° model)
   js/db.js          simulated backend: orders, stock, containers, refunds, stamps, SMS (saved in localStorage)

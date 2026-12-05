@@ -2,8 +2,6 @@
 
 **▶ Live demo: https://zad-prototype.onrender.com**
 
-Backup link: https://hey-ssssss.github.io/Zad-prototype/ (some networks block github.io; if it does not open, use the link above)
-
 Zad is a smart food station for food trucks that serves meals in **reusable containers** instead of single-use plastic. You order on the station's screen and type your mobile number, with no app to download. While the meal heats, a little game keeps you busy. The meal then comes out in the pick-up tray with a steel cutlery set. When you're done, you return the container at the same station, get your deposit back and collect stamps, which arrive by **SMS**. The station washes and sanitises the container for the next meal.
 
 NextGen Founders Hackathon · Track 02 — Circular Materials · Proof of concept (interactive prototype)

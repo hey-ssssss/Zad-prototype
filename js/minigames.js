@@ -1,16 +1,16 @@
 /* Mini-games on the station screen while the meal heats. Each order gets one at random:
- * Food Pop · Hungry Snake · Colour Flood · Catch the Food · Memory Match.
+ * Food Pop · Hungry Snake · Colour Sort · Catch the Food · Memory Match.
  * State lives here; the station's preparing timer calls tick() every 120 ms. */
 (function () {
   'use strict';
   const FOODS = ['🍔', '🍕', '🥗', '🍩', '🍉'];
   const FILL = ['#E76F51', '#F4A261', '#E9C46A', '#2A9D8F', '#6A8EAE', '#9B5DE5'];
-  const TYPES = ['pop', 'snake', 'fill', 'catch', 'memory'];
-  const NAMES = { pop: ['Food Pop', 'فقّع الأكل'], snake: ['Hungry Snake', 'الثعبان الجوعان'], fill: ['Colour Flood', 'عبّي الألوان'], catch: ['Catch the Food', 'التقط الأكل'], memory: ['Memory Match', 'لعبة الذاكرة'] };
+  const TYPES = ['pop', 'snake', 'sort', 'catch', 'memory'];
+  const NAMES = { pop: ['Food Pop', 'فقّع الأكل'], snake: ['Hungry Snake', 'الثعبان الجوعان'], sort: ['Colour Sort', 'رتّب الألوان'], catch: ['Catch the Food', 'التقط الأكل'], memory: ['Memory Match', 'لعبة الذاكرة'] };
   const HOW = {
     pop: ['Tap 2 or more matching foods next to each other to pop them', 'اضغط على أكلتين أو أكثر من نفس النوع جنب بعض عشان تفقعهم'],
     snake: ['Swipe on the board, or tap where you want the snake to go', 'اسحب بإصبعك على اللوحة، أو اضغط وين تبي الثعبان يروح'],
-    fill: ['Pick a colour to grow your area from the top corner — fill the whole board', 'اختر لون عشان تكبر منطقتك من الزاوية — عبّي اللوحة كلها بلون واحد'],
+    sort: ['Tap a tube, then tap another to move the top ball — make every tube one colour', 'اضغط على أنبوب وبعدين على أنبوب ثاني عشان تنقل الكورة — خل كل أنبوب لون واحد'],
     catch: ['Drag the steel box with your finger to catch food — avoid plastic!', 'اسحب العبوة الستيل بإصبعك والتقط الأكل — وابعد عن البلاستيك!'],
     memory: ['Flip two cards at a time and find all the matching pairs', 'اقلب كرتين كل مرة ولاقِ كل الأزواج المتشابهة']
   };
@@ -83,30 +83,45 @@
     S.next = v; S.auto = false;
   }
 
-  /* ---------- Colour Flood ---------- */
-  const FN = 9;
-  function fillRegion() {
-    const c = S.grid[0]; const seen = new Set([0]); const st = [0];
-    while (st.length) {
-      const k = st.pop(); const x = k % FN; const y = Math.floor(k / FN);
-      [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].forEach(([a, b]) => {
-        if (a < 0 || b < 0 || a >= FN || b >= FN) return;
-        const j = b * FN + a;
-        if (!seen.has(j) && S.grid[j] === c) { seen.add(j); st.push(j); }
-      });
-    }
-    return seen;
+  /* ---------- Colour Sort: tubes of mixed balls, sort them so each tube holds one colour ---------- */
+  const CAP = 4;
+  const BALL = ['#E63946', '#3A86FF', '#FFBE0B', '#2DB36F', '#9B5DE5'];
+  function initSort(keep) {
+    const nCol = keep && S.rounds >= 2 ? 4 : 3;
+    let balls; let tubes;
+    do {
+      balls = []; for (let c = 0; c < nCol; c++) for (let k = 0; k < CAP; k++) balls.push(c);
+      for (let i = balls.length - 1; i > 0; i--) { const j = rnd(i + 1); [balls[i], balls[j]] = [balls[j], balls[i]]; }
+      tubes = []; for (let t = 0; t < nCol; t++) tubes.push(balls.slice(t * CAP, t * CAP + CAP));
+    } while (tubes.some((t) => t.every((b) => b === t[0])));
+    tubes.push([], []);
+    S.tubes = tubes; S.sel = -1; S.moves = 0; S.won = false; if (!keep) S.rounds = 0;
   }
-  function fillPick(c) {
-    if (S.won || c === S.grid[0]) return false;
-    fillRegion().forEach((k) => { S.grid[k] = c; });
-    S.moves += 1;
-    const size = fillRegion().size;
-    S.score = Math.round((size / (FN * FN)) * 100);
-    if (size === FN * FN) { S.won = true; S.rounds += 1; S.msg = L([`Board filled in ${S.moves} moves! 🎉`, `عبّيتها في ${S.moves} حركة! 🎉`]); setTimeout(() => { if (prepping() && S.type === 'fill') { initFill(true); rerender(); } }, 1800); }
+  const sorted = () => S.tubes.every((t) => t.length === 0 || (t.length === CAP && t.every((b) => b === t[0])));
+  function canPour(a, b) {
+    const A = S.tubes[a]; const B = S.tubes[b];
+    return a !== b && A.length > 0 && B.length < CAP && (B.length === 0 || B[B.length - 1] === A[A.length - 1]);
+  }
+  function pour(a, b) {
+    if (!canPour(a, b)) return false;
+    const A = S.tubes[a]; const B = S.tubes[b]; const c = A[A.length - 1];
+    while (A.length && A[A.length - 1] === c && B.length < CAP) B.push(A.pop());
+    S.moves += 1; S.score += 5;
+    if (sorted()) {
+      S.won = true; S.rounds += 1; S.score += 50;
+      S.msg = L(['Sorted! 🎉 +50', 'رتبتها! 🎉 +٥٠']);
+      setTimeout(() => { if (prepping() && S.type === 'sort') { initSort(true); S.msg = ''; rerender(); } }, 1500);
+    } else S.msg = '';
     return true;
   }
-  function initFill(keep) { S.grid = Array.from({ length: FN * FN }, () => rnd(FILL.length)); S.moves = 0; S.won = false; if (!keep) S.rounds = 0; S.score = Math.round((fillRegion().size / (FN * FN)) * 100); }
+  function tapTube(i) {
+    if (S.won) return false;
+    if (S.sel < 0) { if (!S.tubes[i].length) return false; S.sel = i; return true; }
+    if (S.sel === i) { S.sel = -1; return true; }
+    const from = S.sel; S.sel = -1;
+    if (!pour(from, i)) { if (S.tubes[i].length) S.sel = i; }
+    return true;
+  }
 
   /* ---------- Catch the Food ---------- */
   function catchStep() {
@@ -153,7 +168,7 @@
   const INIT = {
     pop() { S.cells = Array.from({ length: PW * PH }, () => rnd(FOODS.length)); S.fresh = []; popEnsure(); },
     snake() { S.body = [{ x: 5, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 5 }]; S.dir = { x: 1, y: 0 }; S.next = S.dir; S.t = 0; snakeFood(); },
-    fill() { initFill(); },
+    sort() { initSort(); },
     catch() { S.x = 0.5; S.items = []; S.t = 0; S.flash = null; },
     memory() { initMemory(); }
   };
@@ -214,10 +229,14 @@
     if (!prepping()) return;
     if (S.type === 'snake' || S.type === 'catch') { S.auto = true; return; }
     if (S.type === 'pop') { let best = -1; let size = 1; for (let i = 0; i < S.cells.length; i++) { const n = popGroup(i).length; if (n > size) { size = n; best = i; } } if (best >= 0 && popAt(best)) rerender(); }
-    if (S.type === 'fill') {
-      let best = -1; let size = -1; const save = S.grid.slice();
-      for (let c = 0; c < FILL.length; c++) { if (c === S.grid[0]) continue; fillRegion().forEach((k) => { S.grid[k] = c; }); const n = fillRegion().size; S.grid = save.slice(); if (n > size) { size = n; best = c; } }
-      if (best >= 0 && fillPick(best)) rerender();
+    if (S.type === 'sort') {
+      if (S.won) return;
+      const moves = [];
+      S.tubes.forEach((_, a) => S.tubes.forEach((__, b) => { if (canPour(a, b)) moves.push([a, b]); }));
+      // prefer moves onto the same colour, then into an empty tube from a mixed one
+      const good = moves.filter(([a, b]) => S.tubes[b].length > 0);
+      const pick = (good.length ? good : moves)[rnd((good.length ? good : moves).length || 1)];
+      if (pick && pour(pick[0], pick[1])) rerender();
     }
     if (S.type === 'memory') {
       if (S.lock) return;
@@ -229,16 +248,16 @@
   function render(isAr) {
     ar = !!isAr;
     if (!S) start();
-    const head = `<div class="game-head"><b>🎮 ${L(NAMES[S.type])}</b><span class="game-score">${L(['Score', 'النقاط'])}: <b>${S.score}</b>${S.type === 'fill' ? '%' : ''} <i class="game-combo">${esc(S.msg || '')}</i></span></div>`;
+    const head = `<div class="game-head"><b>🎮 ${L(NAMES[S.type])}</b><span class="game-score">${L(['Score', 'النقاط'])}: <b>${S.score}</b> <i class="game-combo">${esc(S.msg || '')}</i></span></div>`;
     let body = '';
     if (S.type === 'pop') {
       body = `<div class="game-board" dir="ltr" style="grid-template-columns:repeat(${PW},1fr)">${S.cells.map((v, i) => `<button class="gc c${v} ${S.fresh.includes(i) ? 'fresh' : ''}" data-act="mgPop" data-i="${i}" aria-label="${FOODS[v]}">${FOODS[v]}</button>`).join('')}</div>`;
     } else if (S.type === 'snake') {
       body = `<div class="mg-row"><canvas class="mg-cv snake" width="340" height="212"></canvas>
         <div class="mg-pad" dir="ltr"><span></span><button data-act="mgDir" data-d="up">▲</button><span></span><button data-act="mgDir" data-d="left">◀</button><span></span><button data-act="mgDir" data-d="right">▶</button><span></span><button data-act="mgDir" data-d="down">▼</button><span></span></div></div>`;
-    } else if (S.type === 'fill') {
-      body = `<div class="mg-row"><div class="fill-board" dir="ltr" style="grid-template-columns:repeat(${FN},1fr)">${S.grid.map((c) => `<i style="background:${FILL[c]}"></i>`).join('')}</div>
-        <div class="fill-pick"><span>${L(['Moves', 'الحركات'])}: <b>${S.moves}</b></span>${FILL.map((c, i) => `<button data-act="mgFill" data-c="${i}" style="background:${c}" class="${i === S.grid[0] ? 'on' : ''}" aria-label="colour ${i + 1}"></button>`).join('')}</div></div>`;
+    } else if (S.type === 'sort') {
+      body = `<div class="sort-board" dir="ltr">${S.tubes.map((t, i) => `<button class="tube ${S.sel === i ? 'sel' : ''} ${t.length === CAP && t.every((b) => b === t[0]) ? 'done' : ''}" data-act="mgTube" data-i="${i}" aria-label="tube ${i + 1}">${Array.from({ length: CAP }, (_, k) => { const b = t[CAP - 1 - k]; return `<i class="${b === undefined ? 'empty' : ''}" style="${b === undefined ? '' : `background:${BALL[b]}`}"></i>`; }).join('')}</button>`).join('')}</div>
+        <div class="sort-info">${L(['Moves', 'الحركات'])}: <b>${S.moves}</b>${S.rounds ? ` · ${L(['Rounds', 'الجولات'])}: <b>${S.rounds}</b>` : ''}</div>`;
     } else if (S.type === 'catch') {
       body = `<div class="mg-row"><button class="mg-side" data-act="mgMove" data-d="-1">◀</button><canvas class="mg-cv catch" width="340" height="210"></canvas><button class="mg-side" data-act="mgMove" data-d="1">▶</button></div>`;
     } else if (S.type === 'memory') {
@@ -250,7 +269,7 @@
   UI.act({
     mgPop(el) { if (prepping() && S.type === 'pop' && popAt(Number(el.dataset.i))) rerender(); else { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); } },
     mgDir(el) { if (prepping() && S.type === 'snake') turn(el.dataset.d); },
-    mgFill(el) { if (prepping() && S.type === 'fill' && fillPick(Number(el.dataset.c))) rerender(); },
+    mgTube(el) { if (prepping() && S.type === 'sort' && tapTube(Number(el.dataset.i))) rerender(); },
     mgMove(el) { if (prepping() && S.type === 'catch') moveBox(Number(el.dataset.d) * 0.12); },
     mgFlip(el) { if (prepping() && S.type === 'memory' && flip(Number(el.dataset.i))) rerender(); },
     mgNext() { if (!prepping()) return; start(); rerender(); }

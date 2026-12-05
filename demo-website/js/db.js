@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const VERSION = 8;
+  const VERSION = 9;
   const KEY = 'zad_db_v4';
   const SESSION_KEY = 'zad_session_v3';
 
@@ -22,8 +22,9 @@
 
   const DEFAULT_CONFIG = {
     packagingFee: 5,      // QAR charged per reusable container
-    deposit: 4,           // QAR refunded on a standard return
-    rewardAfter: 5,       // completed cycles needed before the free (full-refund) cycle
+    deposit: 5,           // QAR refunded on every return (the full packaging deposit)
+    rewardAfter: 5,       // returns needed before the reward
+    rewardBonus: 5,       // QAR off the 6th meal, paid back with that meal's return
     adRevenueMonthly: 1000,
     gramsPerSingleUse: 28, // assumed weight of one single-use container + lid (estimate)
     singleUseCost: 0.75,   // assumed cost of one disposable container for a truck (QAR)
@@ -459,7 +460,7 @@
     if (db.refunds.some((r) => r.containerId === c.id && r.orderId === o.id)) return Object.assign(base, { ok: false, duplicate: true, order: o, reason: 'A refund was already issued for this container on this order.' });
     const acct = o.userId ? loyalty(o.userId) : null;
     const isReward = !!(acct && acct.stamps >= db.config.rewardAfter);
-    return Object.assign(base, { ok: true, order: o, user: o.userId ? user(o.userId) : null, stamps: acct ? acct.stamps : null, isReward, refund: isReward ? o.feePer : o.depositPer });
+    return Object.assign(base, { ok: true, order: o, user: o.userId ? user(o.userId) : null, stamps: acct ? acct.stamps : null, isReward, refund: isReward ? o.depositPer + (db.config.rewardBonus || 5) : o.depositPer });
   }
 
   function returnContainer(input, machineId) {
@@ -479,7 +480,7 @@
       if (acct) {
         if (acct.stamps >= db.config.rewardAfter) {
           kind = 'reward';
-          amount = o.feePer;
+          amount = o.depositPer + (db.config.rewardBonus || 5);
           acct.stamps = 0;
           acct.rewardsRedeemed += 1;
           db.loyaltyTx.push({ id: newId('LT'), userId: acct.userId, kind: 'REDEEM', orderId: o.id, containerId: c.id, at: now() });
@@ -500,11 +501,11 @@
       c.location = `${m.short} (dirty compartment)`;
       c.returnedAt = now();
       o.returnedIds.push(c.id);
-      log('return', `${c.id} returned at ${m.short} · ${money(amount)} refunded${kind === 'reward' ? ' (free 6th-use reward)' : ''}${o.userId ? '' : ' · guest'}`, { orderId: o.id });
+      log('return', `${c.id} returned at ${m.short} · ${money(amount)} refunded${kind === 'reward' ? ' (deposit + QAR 5 off the 6th meal)' : ''}${o.userId ? '' : ' · guest'}`, { orderId: o.id });
       if (acct) {
         const max = db.config.rewardAfter; const ar$ = money(amount).replace('QAR', 'ر.ق');
-        if (kind === 'reward') smsTo(o.userId, `Zad: 🎁 your packaging was FREE this time — ${money(amount)} back to your card. Your stamp card starts again.`, `زاد: 🎁 التغليف هالمرة مجاني — رجع لك ${ar$} على بطاقتك. وبطاقة الأختام بدأت من جديد.`, 'reward');
-        else smsTo(o.userId, `Zad: thanks for returning your container 🌿 ${money(amount)} back to your card. Stamps ${acct.stamps}/${max} ${starsOf(acct.stamps, max)}${acct.stamps >= max ? ' — your next packaging is free!' : ''}`, `زاد: شكرًا لإرجاع العبوة 🌿 رجع لك ${ar$} على بطاقتك. أختامك ${acct.stamps}/${max} ${starsOf(acct.stamps, max)}${acct.stamps >= max ? ' — التغليف الجاي مجاني!' : ''}`, 'stamp');
+        if (kind === 'reward') smsTo(o.userId, `Zad: 🎁 your 6th meal is QAR 5 off — ${money(amount)} back to your card (QAR 5 deposit + QAR 5 off). Your stamp card starts again.`, `زاد: 🎁 وجبتك السادسة عليها خصم ٥ ريال — رجع لك ${ar$} على بطاقتك (٥ ريال التأمين + ٥ ريال خصم). وبطاقة الأختام بدأت من جديد.`, 'reward');
+        else smsTo(o.userId, `Zad: thanks for returning your container 🌿 ${money(amount)} back to your card. Stamps ${acct.stamps}/${max} ${starsOf(acct.stamps, max)}${acct.stamps >= max ? ' — your 6th meal is QAR 5 off!' : ''}`, `زاد: شكرًا لإرجاع العبوة 🌿 رجع لك ${ar$} على بطاقتك. أختامك ${acct.stamps}/${max} ${starsOf(acct.stamps, max)}${acct.stamps >= max ? ' — وجبتك السادسة عليها خصم ٥ ريال!' : ''}`, 'stamp');
       }
       return { refund: clone(r), isReward: kind === 'reward', stampsBefore, account: acct ? clone(acct) : null, orderCode: o.code, containerId: c.id };
     });

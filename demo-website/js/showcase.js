@@ -1,7 +1,7 @@
 /* Machine + Phone: the Zad station standing at a food-truck market, with the customer's phone next to it.
  * - Machine and phone share the same live data: every order, dispense, refund and stamp shows on both at once.
  * - Buttons on the phone ("Scan at Machine 1", "Return", "Your Zad pass") act on the machine next to it.
- * - Presentation mode walks an audience through ordering → collecting → returning → stamps 1…5 → free 6th use. */
+ * - Presentation mode walks an audience through ordering → collecting → returning → stamps 1…5 → QAR 5 off the 6th meal. */
 (function () {
   'use strict';
   const { esc, icon } = UI;
@@ -113,7 +113,7 @@
     },
     {
       t: ['Pick your meal', 'اختر وجبتك'],
-      d: ['Classic Smash Burger — QAR 25. The reusable container adds QAR 5, and QAR 4 comes back when you return it.', 'برجر كلاسيك بـ ٢٥ ريال. العبوة القابلة لإعادة الاستخدام +٥ ريال، ويرجع لك ٤ ريال عند الإرجاع.'],
+      d: ['Classic Smash Burger — QAR 25. The reusable container adds QAR 5, and the full QAR 5 comes back when you return it.', 'برجر كلاسيك بـ ٢٥ ريال. العبوة القابلة لإعادة الاستخدام +٥ ريال، ويرجع لك الـ٥ ريال كاملة عند الإرجاع.'],
       hl: ['screen'], zoom: true,
       async run() {
         const K = window.KIOSK;
@@ -137,13 +137,13 @@
     },
     {
       t: ['Your stamp card', 'بطاقة أختامك'],
-      d: ['The screen shows where you are: 5 stamps, and the 6th packaging is free.', 'الشاشة توريك وين وصلت: ٥ أختام، والسادسة تغليفها مجاني.'],
+      d: ['The screen shows where you are: 5 stamps, and your 6th meal is QAR 5 off.', 'الشاشة توريك وين وصلت: ٥ أختام، والوجبة السادسة عليها خصم ٥ ريال.'],
       hl: ['screen'], zoom: true,
       async run() { await sleep(2600); window.KIOSK.K1.payStep = 'card'; APP.rerender(); }
     },
     {
       t: ['Pay QAR 30 by card', 'ادفع ٣٠ ريال بالبطاقة'],
-      d: ['Card or Apple Pay — no cash. The QAR 4 refund later goes back to this same card, and the receipt arrives by SMS. (Simulated — no real money.)', 'بطاقة أو Apple Pay — بدون كاش. والـ٤ ريال ترجع لاحقًا على نفس البطاقة، والفاتورة توصلك برسالة. (محاكاة — بدون دفع حقيقي)'],
+      d: ['Card or Apple Pay — no cash. The QAR 5 refund later goes back to this same card, and the receipt arrives by SMS. (Simulated — no real money.)', 'بطاقة أو Apple Pay — بدون كاش. والـ٥ ريال ترجع لاحقًا على نفس البطاقة، والفاتورة توصلك برسالة. (محاكاة — بدون دفع حقيقي)'],
       hl: ['screen', 'pay', 'phone'], zoom: true,
       async run() {
         const K = window.KIOSK;
@@ -197,7 +197,7 @@
       }
     },
     {
-      t: ['QAR 4 back + stamp 1', '٤ ريال ترجع + الختم الأول'],
+      t: ['QAR 5 back + stamp 1', '٥ ريال ترجع + الختم الأول'],
       d: ['The deposit goes straight back to the card — and an SMS tells you: stamp 1 of 5.', 'التأمين يرجع على البطاقة فورًا — وتوصلك رسالة: الختم ١ من ٥.'],
       hl: ['phone'], zoom: false,
       async run() { await sleep(400); }
@@ -230,8 +230,8 @@
       }
     },
     {
-      t: ['The 6th one is free', 'السادسة مجانية'],
-      d: ['With 5 stamps, the next return refunds the full QAR 5 — the packaging cost nothing.', 'مع ٥ أختام، الإرجاع اللي بعده يرجّع ٥ ريال كاملة — التغليف ببلاش.'],
+      t: ['QAR 5 off the 6th meal', 'خصم ٥ ريال على السادسة'],
+      d: ['With 5 stamps, the 6th meal is QAR 5 off: its return gives back the QAR 5 deposit plus QAR 5.', 'مع ٥ أختام، الوجبة السادسة عليها خصم ٥ ريال: لما ترجعها يرجع لك التأمين ٥ ريال + ٥ ريال خصم.'],
       hl: ['wing', 'screen', 'phone'], zoom: false,
       async run() {
         const K = window.KIOSK;

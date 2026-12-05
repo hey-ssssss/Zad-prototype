@@ -30,7 +30,7 @@ Click **▶ Start presentation** at the top. It walks you step by step through o
 1. **Order a meal:** on the station screen tap **Start order** → pick dishes → **Next** → type any 8-digit mobile number (e.g. `55123456`) → pay (card / Apple Pay are simulated). The receipt arrives as an SMS on the customer's phone.
 2. **Play while it heats:** the screen shows the meal's progress (0% → 100%) and one of **five random mini-games**: Hungry Snake, Colour Sort, Catch the Food, Memory Match or Food Pop. Tap **🎲 Another game** to switch. Then *"Your order is ready"*, and the meal and a steel cutlery set drop into the pick-up tray.
 3. **Pick it up:** click the glowing tray. The station locks new orders until the meal is collected, then says *"Thank you, enjoy your meal!"*
-4. **Return the container:** tap **Return Your Container** (or use the small return unit on the left). The barcode is scanned, the deposit (QAR 4) is refunded, a stamp is added and an SMS says how many stamps you have. With 5 stamps, the 6th packaging is free.
+4. **Return the container:** tap **Return Your Container** (or use the small return unit on the left). The barcode is scanned, the full QAR 5 deposit is refunded, a stamp is added and an SMS says how many stamps you have. After 5 stamps, your 6th meal is QAR 5 off.
 5. **Business phone:** see stock for every machine, refill a dish when it runs low, view sales, **book an ad** that appears on the station screen, and **text an offer** to Zad customers.
 
 ### Extra things to try

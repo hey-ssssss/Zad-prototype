@@ -22,7 +22,7 @@
       step1: 'Return your used container', step2: 'We wash and sanitise it', step3: "It's reused for the next order",
       returnOk: 'Return successful!', refunded: 'refunded', congrats: 'Congratulations!', cleaning: 'Cleaning cycle', finish: 'Finish',
       wasteAvoided: 'Packaging waste avoided', scanOrderTitle: 'Scan your order QR', scanCTitle: 'Scan the QR on the lid',
-      verify: 'Verify', cancel: 'Cancel', processing: 'Processing payment…', items: 'items', freeNext: 'Your sixth packaging use is free.',
+      verify: 'Verify', cancel: 'Cancel', processing: 'Processing payment…', items: 'items', freeNext: 'Your 6th meal is QAR 5 off: deposit back + QAR 5.',
       returnAnother: 'Return another', done: 'Done', cleanInside: 'clean containers in this machine',
       whatLike: 'What would you like?', swipe: 'Swipe ← → for more food', by: 'by', addItem: 'Add', cartEmpty: 'Tap a dish to add it',
       stampsTitle: 'Collect your stamps', noPhone: 'Type your mobile number — your stamps are saved on it, and we text you your receipt and stamps by SMS. No app needed.',
@@ -48,7 +48,7 @@
       step1: 'أرجع عبوتك المستعملة', step2: 'نغسلها ونعقّمها', step3: 'يُعاد استخدامها للطلب التالي',
       returnOk: 'تم الإرجاع بنجاح!', refunded: 'تم استرداد', congrats: 'مبروك!', cleaning: 'دورة التنظيف', finish: 'إنهاء',
       wasteAvoided: 'نفايات تغليف تم تجنبها', scanOrderTitle: 'امسح رمز طلبك', scanCTitle: 'امسح الرمز على الغطاء',
-      verify: 'تحقق', cancel: 'إلغاء', processing: 'جارٍ معالجة الدفع…', items: 'أصناف', freeNext: 'استخدامك السادس للتغليف مجاني.',
+      verify: 'تحقق', cancel: 'إلغاء', processing: 'جارٍ معالجة الدفع…', items: 'أصناف', freeNext: 'وجبتك السادسة عليها خصم ٥ ريال: التأمين يرجع + ٥ ريال.',
       returnAnother: 'إرجاع عبوة أخرى', done: 'تم', cleanInside: 'عبوة نظيفة في هذا الجهاز',
       whatLike: 'شو تبي تاكل؟', swipe: 'اسحب ← → لأكل أكثر', by: 'من', addItem: 'أضف', cartEmpty: 'اضغط على الطبق لإضافته',
       stampsTitle: 'اجمع أختامك', noPhone: 'اكتب رقم جوالك — الأختام تنحفظ على رقمك، ونرسل لك الفاتورة والأختام برسالة SMS. بدون أي تطبيق.',
@@ -299,9 +299,9 @@
     const next = a.stamps >= need ? need + 1 : a.stamps + 1;
     const ar = lang === 'ar';
     const msg = a.stamps >= need
-      ? (ar ? `🎁 هذه الوجبة تغليفها مجاني — يرجع لك ${money(ZAD.db.config.packagingFee)} كاملة عند الإرجاع.` : `🎁 This meal's packaging is free — you get the full ${money(ZAD.db.config.packagingFee)} back on return.`)
-      : (ar ? `عندك ${a.stamps} من ${need} أختام. أرجع عبوة هذه الوجبة وتاخذ الختم رقم ${a.stamps + 1}${need - a.stamps - 1 > 0 ? ` — باقي ${need - a.stamps - 1} وبعدها السادسة مجانية` : ' — والمرة الجاية مجانية!'}.`
-        : `You have ${a.stamps} of ${need} stamps. Return this meal's container for stamp ${a.stamps + 1}${need - a.stamps - 1 > 0 ? ` — ${need - a.stamps - 1} more and your 6th is free` : ' — and the next one is free!'}.`);
+      ? (ar ? `🎁 هذي وجبتك السادسة: عليها خصم ٥ ريال — يرجع لك ${money(ZAD.db.config.deposit + (ZAD.db.config.rewardBonus || 5))} عند الإرجاع.` : `🎁 Your 6th meal is QAR 5 off — you get ${money(ZAD.db.config.deposit + (ZAD.db.config.rewardBonus || 5))} back on return.`)
+      : (ar ? `عندك ${a.stamps} من ${need} أختام. أرجع عبوة هذه الوجبة وتاخذ الختم رقم ${a.stamps + 1}${need - a.stamps - 1 > 0 ? ` — باقي ${need - a.stamps - 1} وبعدها السادسة عليها خصم ٥ ريال` : ' — والوجبة الجاية عليها خصم ٥ ريال!'}.`
+        : `You have ${a.stamps} of ${need} stamps. Return this meal's container for stamp ${a.stamps + 1}${need - a.stamps - 1 > 0 ? ` — ${need - a.stamps - 1} more and your 6th meal is QAR 5 off` : ' — and your next meal is QAR 5 off!'}.`);
     return `<div class="stack" style="gap:8px;align-items:center">${stamps(a.stamps, { labels: false, next: withNext ? next : 0 })}<div class="small center" style="max-width:420px">${msg}</div></div>`;
   }
 
@@ -807,7 +807,7 @@
           body: `<div class="center stack" style="margin:auto;max-width:520px;width:100%">
             <h2>${t('thanks')} 🌿</h2>
             <div class="grid g2">
-              <div class="kpi"><div class="lbl">Refunded</div><div class="val">${money(r.refund.amount)}</div><div class="sub">${r.isReward ? 'free 6th use' : 'deposit'}</div></div>
+              <div class="kpi"><div class="lbl">Refunded</div><div class="val">${money(r.refund.amount)}</div><div class="sub">${r.isReward ? 'deposit + QAR 5 off' : 'deposit'}</div></div>
               <div class="kpi hl"><div class="lbl">${t('wasteAvoided')}</div><div class="val">≈ ${cfg.gramsPerSingleUse} g</div><div class="sub">1 single-use container (estimate)</div></div>
             </div>
             ${r.account ? `<div class="card"><div class="small muted" style="margin-bottom:8px">Loyalty progress</div><div style="display:flex;justify-content:center">${stamps(ZAD.loyalty(r.account.userId).stamps, { labels: false })}</div><div class="small" style="margin-top:6px">${esc(UI.rewardMessage(ZAD.loyalty(r.account.userId).stamps).title)}</div></div>` : '<p class="small muted">Create a Zad account to earn stamps — your 6th use is free.</p>'}
@@ -969,7 +969,7 @@
         <div class="w-scanner ${laser ? 'on' : ''}"><div class="glass"></div><span>${ar ? 'امسح الباركود' : 'Scan barcode'}</span></div>
         <div class="slot ${slotOpen ? 'open' : ''}" ${slotOpen ? 'data-act="k2Placed" title="Place the container" style="cursor:pointer"' : ''}><div class="slot-door"></div>${inserting ? `<div class="slot-box in">${UI.boxArt('rect', 110)}</div>` : ''}</div>
         <div class="w-steps" dir="${dir()}">
-          <span><i>1</i>${ar ? 'امسح' : 'Scan'}</span><span><i>2</i>${ar ? 'أدخل' : 'Insert'}</span><span><i>3</i>${ar ? '٤ ريال' : 'QAR 4 back'}</span>
+          <span><i>1</i>${ar ? 'امسح' : 'Scan'}</span><span><i>2</i>${ar ? 'أدخل' : 'Insert'}</span><span><i>3</i>${ar ? '٥ ريال ترجع' : 'QAR 5 back'}</span>
         </div>
         <div class="wing-sticker" dir="${dir()}">${ar ? 'كل عبوة ترجعها خطوة لقطر أخضر' : 'Every return is a step toward a greener Qatar.'}</div>
         <div class="w-kick"></div>

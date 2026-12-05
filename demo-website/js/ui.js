@@ -99,9 +99,9 @@
 
   function rewardMessage(count) {
     const need = ZAD.db.config.rewardAfter;
-    if (count >= need) return { title: 'Your next packaging use is free!', body: `Return your next container to get the full ${money(ZAD.db.config.packagingFee)} back.` };
+    if (count >= need) return { title: 'Your 6th meal is QAR 5 off!', body: `Return its container to get ${money(ZAD.db.config.deposit + (ZAD.db.config.rewardBonus || 5))} back.` };
     const left = need - count;
-    return { title: `${left} more return${left === 1 ? '' : 's'} to a free packaging use`, body: `After ${need} completed cycles, your ${ordinal(need + 1)} return refunds the full ${money(ZAD.db.config.packagingFee)}.` };
+    return { title: `${left} more return${left === 1 ? '' : 's'} to QAR 5 off your 6th meal`, body: `After ${need} returns, your ${ordinal(need + 1)} meal is QAR 5 off.` };
   }
   const ordinal = (n) => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 

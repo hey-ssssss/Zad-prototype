@@ -141,7 +141,7 @@
           <li><a href="#/truck/T-DUNE" data-act="closeModal">Dune Burgers</a> → add the <b>QAR 25</b> Classic Smash Burger → cart shows <b>QAR 5</b> packaging → pay <b>QAR 30</b>.</li>
           <li>Order page shows the QR → <b>Open Machine 1</b> → it verifies the QR and dispenses a container.</li>
           <li><a href="#/truck-dash/T-DUNE" data-act="closeModal">Truck dashboard</a> → Accept → Start preparing → Mark ready.</li>
-          <li><b>Machine 2</b> → scan the container → insert → <b>QAR 4 refunded</b> → watch the cleaning cycle.</li>
+          <li><b>Machine 2</b> → scan the container → insert → <b>QAR 5 refunded</b> → watch the cleaning cycle.</li>
           <li><a href="#/admin" data-act="closeModal">Admin</a> → container back to CLEAN_AVAILABLE, revenue and return rate updated.</li>
         </ol>
         <h4>Scenario 2 · the free 6th use</h4>

@@ -582,7 +582,7 @@
       <div class="m-vents"></div>
       <div class="m-plate"><span class="led"></span><b>${ar ? 'متصل بمركز زاد' : 'Connected to Zad HQ'}</b><span>Unit KAT-01 · ${ar ? 'مراقبة عن بُعد' : 'remote monitored'}</span></div>
       <div class="m-ports"><i></i><i></i><i></i><span>${ar ? 'كهرباء · ماء · تصريف' : 'Power · Water · Drain'}</span></div></div>`;
-    const wingFront = `<div class="w-front"><b>${ar ? 'أرجع العبوة هنا' : 'Return container here'}</b><div class="w-scanner on"><div class="glass"></div>${ar ? 'امسح الباركود' : 'Scan barcode'}</div><div class="w-slot"></div><ol><li>${ar ? 'امسح الباركود' : 'Scan barcode'}</li><li>${ar ? 'أدخل' : 'Insert'}</li><li>${ar ? 'استرد ٤ ريال' : 'Get QAR 4'}</li></ol></div>`;
+    const wingFront = `<div class="w-front"><b>${ar ? 'أرجع العبوة هنا' : 'Return container here'}</b><div class="w-scanner on"><div class="glass"></div>${ar ? 'امسح الباركود' : 'Scan barcode'}</div><div class="w-slot"></div><ol><li>${ar ? 'امسح الباركود' : 'Scan barcode'}</li><li>${ar ? 'أدخل' : 'Insert'}</li><li>${ar ? 'استرد ٥ ريال' : 'Get QAR 5'}</li></ol></div>`;
     const wingLeft = `<div class="w-left"><div class="m-recycle">${icon.recycle}</div><b>${ar ? 'كل عبوة ترجعها خطوة لقطر أخضر' : 'Every return is a step toward a greener Qatar.'}</b><span>${ar ? 'أرجع عبوتك 🌍' : 'Return your container 🌍'}</span></div>`;
     const wingBack = `<div class="m-back"><div class="m-door small"><div class="m-handle"></div><b>${ar ? 'وحدة الغسيل والتعقيم' : 'Washing & sanitising unit'}</b><span>82 °C</span></div><div class="m-vents"></div></div>`;
     return `<div class="m3d-wrap" data-m3d="1">

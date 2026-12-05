@@ -27,6 +27,8 @@ Open **https://zad-prototype.onrender.com** on a **laptop or desktop** (Chrome, 
 Click **▶ Start presentation** at the top. It walks you step by step through ordering, a mini-game while the meal heats, pick-up, returning a container, refunds, SMS stamps and offers, the partner app, advertising and the future drinks machine. Use **Next →** to move on.
 
 ### Option 2: try it yourself
+A moving 👆 finger on the station screen shows you what to tap next (you can hide it with **👆 Hide hints**).
+
 1. **Order a meal:** on the station screen tap **Start order** → pick dishes → **Next** → type any 8-digit mobile number (e.g. `55123456`) → pay (card / Apple Pay are simulated). The receipt arrives as an SMS on the customer's phone.
 2. **Play while it heats:** the screen shows the meal's progress (0% → 100%) and one of **five random mini-games**: Hungry Snake, Colour Sort, Catch the Food, Memory Match or Food Pop. Tap **🎲 Another game** to switch. Then *"Your order is ready"*, and the meal and a steel cutlery set drop into the pick-up tray.
 3. **Pick it up:** click the glowing tray. The station locks new orders until the meal is collected, then says *"Thank you, enjoy your meal!"*

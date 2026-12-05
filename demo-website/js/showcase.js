@@ -346,7 +346,8 @@
     if (!P.on) {
       return `<div class="pres pres-start" ${ar ? 'dir="rtl"' : ''}>
         <button class="btn btn-lime btn-lg" data-act="presStart">▶ ${ar ? 'ابدأ العرض' : 'Start presentation'}</button>
-        <span class="small">${ar ? 'يعرض الطلب والإرجاع والأختام خطوة بخطوة — أو جرّب المحطة والهاتف بنفسك.' : 'Walks through ordering, the game, returning and SMS stamps step by step — or just try the station yourself.'}</span>
+        <span class="pres-intro">${ar ? 'يعرض الطلب واللعبة والإرجاع والأختام خطوة بخطوة — أو جرّب المحطة بنفسك، والإصبع 👆 يوريك وين تضغط.' : 'Walks you through ordering, the game, returning and SMS stamps step by step — or try the station yourself: the 👆 finger shows you where to tap.'}</span>
+        <button class="btn btn-sm btn-ghost" data-act="hintToggle">👆 ${HINT.off ? (ar ? 'شغّل الإرشاد' : 'Show hints') : (ar ? 'أخفِ الإرشاد' : 'Hide hints')}</button>
       </div>`;
     }
     const s = STEPS[Math.max(0, P.i)];
@@ -687,4 +688,46 @@
       </div></div>`;
     }
   };
+
+  /* ---------- "tap here" finger: shows visitors the next thing to press on the station ---------- */
+  const HINT = { off: false, el: null, key: '' };
+  try { HINT.off = localStorage.getItem('zad_hints') === 'off'; } catch (e) { /* ignore */ }
+  const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight; };
+  function hintTarget() {
+    const ar = isAr();
+    const tray = document.querySelector('.st-tray.waiting');
+    if (visible(tray)) return { el: tray, text: ar ? 'خذ طلبك من هنا' : 'Take your meal here' };
+    const scr = document.querySelector('.st-screen .screen');
+    if (!scr) return null;
+    const ok = (el) => el && !el.disabled && visible(el);
+    const prim = [...scr.querySelectorAll('.scr-foot .btn-primary, .scr-body .btn-primary')].filter(ok);
+    const stOrder = scr.querySelector('[data-act="stOrder"]');
+    if (ok(stOrder)) return { el: stOrder, text: ar ? 'اضغط هنا للطلب' : 'Tap here to order' };
+    const tiles = [...scr.querySelectorAll('[data-act="k1Truck"], [data-act="k1Add"]')].filter(ok);
+    if (prim.length) return { el: prim[prim.length - 1], text: ar ? 'اضغط هنا' : 'Tap here' };
+    if (tiles.length) return { el: tiles[0], text: ar ? 'اختر من هنا' : 'Pick one' };
+    const key = [...scr.querySelectorAll('.keypad button, [data-act^="k1Key"], [data-act="k1Digit"]')].filter(ok)[0];
+    if (key) return { el: key, text: ar ? 'اكتب رقم جوالك' : 'Type your mobile number' };
+    return null;
+  }
+  function placeHint() {
+    if (!HINT.el) {
+      HINT.el = document.createElement('div');
+      HINT.el.className = 'tap-hint';
+      HINT.el.setAttribute('aria-hidden', 'true');
+      HINT.el.innerHTML = '<span class="tap-ring"></span><span class="tap-finger">👆</span><span class="tap-label"></span>';
+      document.body.appendChild(HINT.el);
+    }
+    const t = (!HINT.off && !P.on && (typeof V === 'undefined' || V.mode !== '360') && !document.querySelector('.modal-back, .phone-big')) ? hintTarget() : null;
+    if (!t) { HINT.el.classList.remove('show'); return; }
+    const r = t.el.getBoundingClientRect();
+    HINT.el.style.left = Math.round(r.left + r.width / 2) + 'px';
+    HINT.el.style.top = Math.round(r.top + r.height * 0.55) + 'px';
+    HINT.el.querySelector('.tap-label').textContent = t.text;
+    HINT.el.classList.add('show');
+  }
+  setInterval(placeHint, 350);
+  addEventListener('scroll', placeHint, true);
+  addEventListener('resize', placeHint);
+  UI.act({ hintToggle() { HINT.off = !HINT.off; try { localStorage.setItem('zad_hints', HINT.off ? 'off' : 'on'); } catch (e) { /* ignore */ } placeHint(); APP.rerender(); } });
 })();
